@@ -120,3 +120,4 @@ export const fetchMultimathsQuestionByIdHandle = async ({ questionId, generatedV
     }
     throw new Error(`Failed to generate valid multimaths question ${questionId} after 20 attempts.`);
 }
+

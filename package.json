@@ -30,6 +30,7 @@
 		"@khanacademy/kas": "^3.1.1",
 		"@rod2ik/tikzjax": "^1.6.0",
 		"@sveltejs/adapter-bun": "^1.0.1",
+		"bcrypt": "^6.0.0",
 		"dotenv": "^18.0.10",
 		"drizzle-orm": "^1.0.0-rc.5-ab785fc",
 		"json5": "^2.2.3",

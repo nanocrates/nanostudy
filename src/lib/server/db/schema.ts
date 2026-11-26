@@ -114,3 +114,19 @@ export const lesson_questions = pgTable("lesson_questions", {
   primaryKey({ columns: [table.lesson_id, table.question_id] }),
 ]).enableRLS();
 
+export const users = pgTable("users", {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    username: text("username").notNull().unique(),
+    password_hash: text("password_hash").notNull(),
+}, (table) => [
+    primaryKey({ columns: [table.id] }),
+]).enableRLS()
+
+export const user_sessions = pgTable("user_sessions", {
+    user_id: integer("user_id").notNull(),
+    token: text("token").notNull(),
+    expiration: integer("expiration").notNull(),
+}, (table) => [
+    primaryKey({ columns: [table.user_id, table.token] }),
+]).enableRLS()
+
