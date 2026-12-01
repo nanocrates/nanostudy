@@ -5,9 +5,10 @@ export class User {
         public id: number,
         public username: string,
         public passwordHash: string,
+        public admin: boolean,
     ) {}
 
-    static async loadSession(sessionToken: string) {
+    static async loadSession(sessionToken: string): Promise<User> {
         return await findUserBySession(sessionToken);
     }
 }

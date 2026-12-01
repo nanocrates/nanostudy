@@ -34,7 +34,7 @@ export async function fetchUserFromSession(sessionToken: string): Promise<User |
                 WHERE ${users.id} = ${user_sessions.user_id} AND ${user_sessions.token} = ${sessionToken} AND ${user_sessions.expiration} > ${currentTime}
         `);
         if (!data) return null;
-        return new User(data.id, data.username, data.password_hash);
+        return new User(data.id, data.username, data.password_hash, data.admin);
 }
 
 export async function fetchUserFromUsername(username: string): Promise<User | null> {
@@ -46,7 +46,7 @@ export async function fetchUserFromUsername(username: string): Promise<User | nu
     if (!data) {
         return null;
     }
-    return new User(data.id, data.username, data.password_hash);
+    return new User(data.id, data.username, data.password_hash, data.admin);
 }
 
 export async function insertUser(user: User) {

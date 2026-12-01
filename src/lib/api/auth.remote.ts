@@ -24,12 +24,11 @@ export const createLoginSession = form(
 
         if (!user) {
             const passwordHash = await hashPassword(password);
-            user = new User(null, username, passwordHash);
+            user = new User(null, username, passwordHash, false);
             const insertedId = await insertUser(user);
             user.id = insertedId; // Ensure user has the new DB ID before creating a session
         }
 
-        console.log(user);
         const matches = await matchPassword(password, user.passwordHash);
         if (!matches) {
             return { success: false };

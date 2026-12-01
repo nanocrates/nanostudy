@@ -1,4 +1,4 @@
-import { foreignKey, integer, jsonb, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
+import { boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
 export type ConstrainedVariable = {
   name: string;
@@ -118,6 +118,7 @@ export const users = pgTable("users", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     username: text("username").notNull().unique(),
     password_hash: text("password_hash").notNull(),
+    admin: boolean("admin").notNull().default(false),
 }, (table) => [
     primaryKey({ columns: [table.id] }),
 ]).enableRLS()
