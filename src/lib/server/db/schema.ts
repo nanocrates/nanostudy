@@ -1,4 +1,4 @@
-import { boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
+import { bigint, boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
 
 export type ConstrainedVariable = {
   name: string;
@@ -41,6 +41,7 @@ export const topic_lessons = pgTable("topic_lessons", {
   lesson_id: text("lesson_id").notNull().references(() => lessons.id),
   course_id: text("course_id").notNull(),
   topic_id: text("topic_id").notNull(),
+  index: integer("index").notNull(),
 }, (table) => [
   primaryKey({ columns: [table.course_id, table.topic_id, table.lesson_id] }),
   foreignKey({
@@ -115,19 +116,43 @@ export const lesson_questions = pgTable("lesson_questions", {
 ]).enableRLS();
 
 export const users = pgTable("users", {
-    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    username: text("username").notNull().unique(),
+    id: integer("id").generatedAlwaysAsIdentity(),
+    username: text("username").notNull(),
     password_hash: text("password_hash").notNull(),
     admin: boolean("admin").notNull().default(false),
 }, (table) => [
-    primaryKey({ columns: [table.id] }),
+    unique().on(table.id, table.username),
+    primaryKey({ columns: [ table.id ] }),
 ]).enableRLS()
 
 export const user_sessions = pgTable("user_sessions", {
     user_id: integer("user_id").notNull(),
     token: text("token").notNull(),
-    expiration: integer("expiration").notNull(),
+    expiration: bigint("expiration", { mode: 'number' }).notNull(),
 }, (table) => [
     primaryKey({ columns: [table.user_id, table.token] }),
 ]).enableRLS()
+
+export const user_courses = pgTable("user_courses", {
+    user_id: integer("user_id").notNull(),
+    course_id: text("course_id").notNull(),
+}, (table) => [
+    primaryKey({ columns: [table.user_id, table.course_id] }),
+]).enableRLS()
+
+export const test_logs = pgTable("test_logs", {
+    user_id: integer("user_id").notNull(),
+    lesson_id: text("lesson_id").notNull(),
+    marks: integer("marks").notNull(),
+    max_marks: integer("max_marks").notNull(),
+}).enableRLS()
+
+export const test_question_logs = pgTable("answer_logs", {
+    user_id: integer("user_id").notNull(),
+    question_id: text("question_id").notNull(),
+    marks: integer("marks").notNull(),
+    max_marks: integer("max_marks").notNull(),
+})
+
+
 
