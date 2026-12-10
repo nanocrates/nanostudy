@@ -1,4 +1,4 @@
-import { bigint, boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { bigint, boolean, date, foreignKey, integer, jsonb, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
 
 export type ConstrainedVariable = {
   name: string;
@@ -145,14 +145,14 @@ export const test_logs = pgTable("test_logs", {
     lesson_id: text("lesson_id").notNull(),
     marks: integer("marks").notNull(),
     max_marks: integer("max_marks").notNull(),
+    date: date("date").notNull().defaultNow(),
 }).enableRLS()
 
-export const test_question_logs = pgTable("answer_logs", {
+export const test_question_logs = pgTable("test_question_logs", {
     user_id: integer("user_id").notNull(),
     question_id: text("question_id").notNull(),
     marks: integer("marks").notNull(),
     max_marks: integer("max_marks").notNull(),
-})
-
-
+    date: date("date").notNull().defaultNow(),
+}).enableRLS()
 

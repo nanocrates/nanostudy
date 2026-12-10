@@ -68,10 +68,10 @@ function simplifyMathString(expr: string): string {
 
         // 5. Unwrap redundant single-term parens after operators or structural delimiters
         // e.g., (+5) -> 5, (-x) at start -> -x (preserves function calls like sin(x) and 2(x))
-        current = current.replace(
-            /(?<=^|[\(\=\{\[\<\>\+\-\*\/\&\,;\^_\~]|\\[\\a-zA-Z]+(?:\s*\{[^{}]*\})*)\s*\(\s*([\+\-]?\s*(?:\d+(?:\.\d+)?|[a-zA-Z]|\\(?:[a-zA-Z]+)))\s*\)/g,
-            '$1'
-        );
+        //current = current.replace(
+        //    /(?<=^|[\(\=\{\[\<\>\+\-\*\/\&\,;\^_\~]|\\[\\a-zA-Z]+(?:\s*\{[^{}]*\})*)\s*\(\s*([\+\-]?\s*(?:\d+(?:\.\d+)?|[a-zA-Z]|\\(?:[a-zA-Z]+)))\s*\)/g,
+        //    '$1'
+        //);
 
         // 6. Clean unit multipliers (* 1, 1 *, \cdot 1, \times 1) and division by 1
         current = current

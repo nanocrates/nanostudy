@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Question, AnswerSubmissionResult } from "#lib/types/question";
     import { checkAnswer } from "#lib/api/question.remote.ts";
+    import { logTestQuestion } from "#lib/api/statistics.remote.ts";
     import QuestionDisplay from "#lib/components/QuestionDisplay.svelte";
     import BasicQuestionWorkspace from "#lib/components/BasicQuestionWorkspace.svelte";
     import ClozeQuestionWorkspace from "#lib/components/ClozeQuestionWorkspace.svelte";
@@ -26,8 +27,18 @@
         submitCheckedAnswer(result);
     }
 
-    async function submitCheckedAnswer(answer) {
+    async function submitCheckedAnswer(answer: AnswerSubmissionResult) {
         submit(answer);
+        await logTestAnswer(answer);
+    }
+
+    async function logTestAnswer(answer: AnswerSubmissionResult) {
+        let marks: number = answer.isCorrect ? 1 : 0;
+        logTestQuestion({
+            questionId: question.id,
+            marks: marks,
+            maxMarks: 1,
+        });
     }
 </script>
 

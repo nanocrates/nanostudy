@@ -9,12 +9,17 @@ import { sql } from "drizzle-orm";
 const SALT_DEPTH: number = 11;
 const SESSION_TIME_TO_LIVE: number = 30 * 24 * 60 * 60 * 1000; // 30 days
 
-export function requireLogin(): User {
+export function getUser(): User | null {
     const { locals } = getRequestEvent();
+    const user = locals.user;
+    if (!user) return null;
+    return user;
+}
 
-    if (!locals.user) redirect(303, '/login');
-
-    return locals.user;
+export function requireLogin(): User {
+    const user = getUser();
+    if (!user) redirect(303, '/login');
+    return user;
 }
 
 // Bcrypt automatically handles salting - this is secure.
