@@ -10,7 +10,7 @@ export const fetchUserStatistics = query(
     async (): Promise<UserStatistics> => {
         const user = requireLogin();
         let stats = new UserStatistics();
-        stats.questionsAnswered = await db.execute(sql`SELECT COUNT(*) FROM ${test_question_logs} WHERE ${test_question_logs.user_id} = ${user.id}`)[0];
+        stats.questionsAnswered = await db.execute(sql`SELECT COUNT(*) FROM ${test_question_logs} WHERE ${test_question_logs.user_id} = ${user.id}`)[0].count;
         return stats;
     }
 )
@@ -23,7 +23,13 @@ export const logTestQuestion = query(
     }),
     async ({ questionId, marks, maxMarks }) => {
         const user = getUser();
+        console.log("User: ", user);
         if (!user) return; // Silently fail to log if the user isn't logged in.
-        db.execute(sql`INSERT INTO ${test_question_logs} (user_id, question_id, marks, max_marks) VALUES (${user.id, questionId, marks, maxMarks})`);
+
+        await db.execute(sql`
+            INSERT INTO ${test_question_logs}
+            (${sql.raw(test_question_logs.user_id.name)}, ${sql.raw(test_question_logs.question_id.name)}, ${sql.raw(test_question_logs.marks.name)}, ${sql.raw(test_question_logs.max_marks.name)})
+            VALUES (${user.id}, ${questionId}, ${marks}, ${maxMarks})
+        `);
     }
 )

@@ -34,7 +34,7 @@
 
     async function logTestAnswer(answer: AnswerSubmissionResult) {
         let marks: number = answer.isCorrect ? 1 : 0;
-        logTestQuestion({
+        await logTestQuestion({
             questionId: question.id,
             marks: marks,
             maxMarks: 1,

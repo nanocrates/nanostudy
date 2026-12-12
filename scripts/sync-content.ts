@@ -44,13 +44,22 @@ function getPrimaryKeys(table: any): string[] {
 function extractRow(table: any, raw: Record<string, any>): Record<string, any> {
   const cols = getTableColumns(table);
   const row: Record<string, any> = {};
+
   for (const [key, col] of Object.entries(cols) as [string, any][]) {
-    if (raw[key] !== undefined && raw[key] !== null) {
-      row[key] = raw[key];
-    } else if (raw[key] === null) {
-      row[key] = null;
+    const rawVal = raw[key];
+
+    if (rawVal !== undefined && rawVal !== null) {
+      row[key] = rawVal;
     } else if (col.default !== undefined) {
       row[key] = typeof col.default === 'function' ? col.default() : structuredClone(col.default);
+    } else if (col.hasDefault && typeof col.defaultFn === 'function') {
+      row[key] = col.defaultFn();
+    } else if (col.notNull) {
+      if (col.dataType === 'json') {
+        row[key] = rawVal ?? (key === 'variable_mapping' ? {} : []);
+      } else {
+        row[key] = rawVal ?? null;
+      }
     } else {
       row[key] = null;
     }
@@ -87,47 +96,91 @@ function processQuestion(q: any): string {
   const type = q.type as 'basic' | 'cloze' | 'maths' | 'multistep' | 'multimaths';
   save(`${type}_questions` as any, q);
 
-  q.parts?.forEach((part: any) => {
-    if (type === 'multimaths' && !part.question) {
-      throw new Error(`Multimaths part for question ${q.id} is missing a question definition for part index ${part.index}`);
+  q.parts?.forEach((part: any, partIdx: number) => {
+    let partQuestionId: string;
+    let variableMapping: any = undefined;
+
+    if (typeof part === 'string') {
+      partQuestionId = part;
+    } else if (part.question) {
+      partQuestionId = processQuestion(part.question);
+      variableMapping = part.variable_mapping;
+    } else {
+      const { variable_mapping, index, ...questionDef } = part;
+      
+      if (!questionDef.id || questionDef.id === q.id) {
+        questionDef.id = `${q.id}-part-${part.index ?? partIdx + 1}`;
+      }
+      
+      partQuestionId = processQuestion(questionDef);
+      variableMapping = variable_mapping;
     }
-    const partQuestionId = processQuestion(part.question);
-    save(`${type}_question_parts` as any, {
+
+    const partRow: Record<string, any> = {
       [`${type}_id`]: q.id,
       part_question_id: partQuestionId,
-      variable_mapping: part.variable_mapping,
-      index: part.index,
-    });
+      index: typeof part === 'object' && part.index !== undefined ? part.index : partIdx,
+    };
+
+    if (variableMapping !== undefined) {
+      partRow.variable_mapping = variableMapping;
+    }
+
+    save(`${type}_question_parts` as any, partRow);
   });
 
   return q.id;
 }
 
-function processLesson(lesson: any, courseId?: string, topicId?: string): string {
+function processLesson(lesson: any, courseId?: string, topicId?: string, topicLessonIndex?: number): string {
   if (typeof lesson === 'string') {
-    if (courseId && topicId) save('topic_lessons', { course_id: courseId, topic_id: topicId, lesson_id: lesson });
+    if (courseId && topicId) {
+      save('topic_lessons', { 
+        course_id: courseId, 
+        topic_id: topicId, 
+        lesson_id: lesson, 
+        index: topicLessonIndex 
+      });
+    }
     return lesson;
   }
 
   save('lessons', lesson);
-  if (courseId && topicId) save('topic_lessons', { course_id: courseId, topic_id: topicId, lesson_id: lesson.id });
+  if (courseId && topicId) {
+    save('topic_lessons', { 
+      course_id: courseId, 
+      topic_id: topicId, 
+      lesson_id: lesson.id, 
+      index: typeof lesson === 'object' && lesson.index !== undefined ? lesson.index : topicLessonIndex 
+    });
+  }
 
-  lesson.questions?.forEach((q: any) => {
+  lesson.questions?.forEach((q: any, qIdx: number) => {
     const qId = processQuestion(q);
-    save('lesson_questions', { lesson_id: lesson.id, question_id: qId });
+    save('lesson_questions', { 
+      lesson_id: lesson.id, 
+      question_id: qId, 
+      index: typeof q === 'object' && q.index !== undefined ? q.index : qIdx 
+    });
   });
 
   return lesson.id;
 }
 
-function processTopic(topic: any, courseId: string) {
-  save('course_topics', { topic_id: topic.topic_id, course_id: courseId, title: topic.title, index: topic.index });
-  topic.lessons?.forEach((l: any) => processLesson(l, courseId, topic.topic_id));
+function processTopic(topic: any, courseId: string, topicIndex: number) {
+  save('course_topics', { 
+    topic_id: topic.topic_id, 
+    course_id: courseId, 
+    title: topic.title, 
+    index: topic.index ?? topicIndex 
+  });
+  
+  topic.lessons?.forEach((l: any, lIdx: number) => processLesson(l, courseId, topic.topic_id, lIdx));
 }
 
 function processCourse(course: any) {
   save('courses', course);
-  course.topics?.forEach((t: any) => processTopic(t, course.id));
+  course.topics?.forEach((t: any, tIdx: number) => processTopic(t, course.id, tIdx));
 }
 
 function normalizePayload(payload: any) {
