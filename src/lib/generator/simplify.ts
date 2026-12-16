@@ -4,6 +4,7 @@ export function parseTex(tex: string): Expression {
     const simplifiedTex = tex
         .replaceAll("\\left", "")
         .replaceAll("\\right", "")
+        .replaceAll("bmatrix", "pmatrix")
         .replaceAll("\\begin{pmatrix}", "(\\begin{pmatrix}")
         .replaceAll("\\end{pmatrix}", "\\end{pmatrix})");
 
@@ -74,10 +75,10 @@ function simplifyMathString(expr: string): string {
         //);
 
         // 6. Clean unit multipliers (* 1, 1 *, \cdot 1, \times 1) and division by 1
-        current = current
-            .replace(/\s*(?:\*|\\cdot|\\times)\s*1(?!\d|\.)/g, '')
-            .replace(/(?<![\d\.[a-zA-Z\\])1\s*(?:\*|\\cdot|\\times)\s*/g, '')
-            .replace(/\s*\/\s*1(?!\d|\.)/g, '');
+        //current = current
+        //    .replace(/\s*(?:\*|\\cdot|\\times)\s*1(?!\d|\.)/g, '')
+        //    .replace(/(?<![\d\.[a-zA-Z\\])1\s*(?:\*|\\cdot|\\times)\s*/g, '')
+        //    .replace(/\s*\/\s*1(?!\d|\.)/g, '');
 
         // 7. Remove explicit multiplication symbols before variables/parens/commands
         // e.g., 5 * x -> 5x, 5 \cdot x -> 5x, (a) * (b) -> (a)(b)

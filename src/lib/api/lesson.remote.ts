@@ -36,9 +36,10 @@ export const fetchQuestionsByLessonId = query(
     }),
     async ({ lessonId }): Promise<Question[]> => {
         const questionIds = await db.execute<{question_id: string}>(sql`
-            SELECT lq.question_id
-            FROM ${lesson_questions} lq
-            WHERE lq.lesson_id = ${lessonId}
+            SELECT ${lesson_questions.question_id}
+            FROM ${lesson_questions}
+            WHERE ${lesson_questions.lesson_id} = ${lessonId}
+            ORDER BY ${lesson_questions.index} ASC
         `);
 
         return await Promise.all(questionIds.map(async (bq) => {

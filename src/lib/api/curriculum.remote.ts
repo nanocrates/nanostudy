@@ -52,6 +52,7 @@ export const fetchCourseTopicsByCourseId = query(
                                 SELECT *
                                 FROM ${course_topics}
                                 WHERE ${course_topics.course_id} = ${courseId}
+                                ORDER BY ${course_topics.index} ASC
                                 `);
         return data.map((row) => new CourseTopic(
             row.topic_id,
@@ -73,6 +74,7 @@ export const fetchCourseTopicByCourseIdAndTopicId = query(
                                 FROM ${course_topics}
                                 WHERE ${course_topics.course_id} = ${courseId}
                                 AND ${course_topics.topic_id} = ${topicId}
+                                ORDER BY ${course_topics.index} ASC
                                 `);
         const row = data[0];
         return new CourseTopic(
@@ -90,11 +92,13 @@ export const fetchLessonsByCourseId = query(
     }),
     async ({ courseId }): Promise<Lesson[]> => {
         const data = await db.execute<typeof lessons.$inferSelect>(sql`
-                                SELECT l.*
-                                FROM ${lessons} l
-                                JOIN ${topic_lessons} tl ON l.${lessons.id} = tl.${topic_lessons.lesson_id}
-                                WHERE tl.${topic_lessons.course_id} = ${courseId}
+                                SELECT *
+                                FROM ${lessons}
+                                JOIN ${topic_lessons} ON ${lessons.id} = ${topic_lessons.lesson_id}
+                                WHERE ${topic_lessons.course_id} = ${courseId}
+                                ORDER BY ${topic_lessons.index} ASC
                                 `);
+
         return await Promise.all(data.map(parseLessonData));
     }
 )
@@ -106,12 +110,13 @@ export const fetchLessonsByCourseIdAndTopicId = query(
     }),
     async ({ topicId, courseId }): Promise<Lesson[]> => {
         const data = await db.execute<typeof lessons.$inferSelect>(sql`
-            SELECT l.*
-            FROM ${lessons} l
-            INNER JOIN ${topic_lessons} tl ON l.id = tl.lesson_id
-            WHERE tl.topic_id = ${topicId}
-            AND tl.course_id = ${courseId}
-        `);
+                                SELECT *
+                                FROM ${lessons}
+                                JOIN ${topic_lessons} ON ${lessons.id} = ${topic_lessons.lesson_id}
+                                WHERE ${topic_lessons.topic_id} = ${topicId}
+                                AND ${topic_lessons.course_id} = ${courseId}
+                                ORDER BY ${topic_lessons.index} ASC
+                                `);
 
         return await Promise.all(data.map(parseLessonData));
     }
