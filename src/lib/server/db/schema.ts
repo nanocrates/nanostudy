@@ -1,4 +1,4 @@
-import { bigint, boolean, date, foreignKey, integer, jsonb, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { bigint, boolean, date, foreignKey, integer, jsonb, pgTable, primaryKey, text, unique, timestamp } from 'drizzle-orm/pg-core';
 
 export type ConstrainedVariable = {
     name: string;
@@ -142,18 +142,20 @@ export const user_courses = pgTable("user_courses", {
 ]).enableRLS()
 
 export const test_logs = pgTable("test_logs", {
-    user_id: integer("user_id").notNull(),
-    lesson_id: text("lesson_id").notNull(),
-    marks: integer("marks").notNull(),
-    max_marks: integer("max_marks").notNull(),
-    date: date("date").notNull().defaultNow(),
-}).enableRLS()
+  attempt_id: integer("attempt_id").generatedAlwaysAsIdentity(),
+  user_id: integer("user_id").notNull(),
+  lesson_id: text("lesson_id").notNull(),
+  marks: integer("marks").notNull(),
+  max_marks: integer("max_marks").notNull(),
+  date: timestamp("date", { withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
 
 export const test_question_logs = pgTable("test_question_logs", {
-    user_id: integer("user_id").notNull(),
-    question_id: text("question_id").notNull(),
-    marks: integer("marks").notNull(),
-    max_marks: integer("max_marks").notNull(),
-    date: date("date").notNull().defaultNow(),
-}).enableRLS()
+  attempt_id: integer("attempt_id").generatedAlwaysAsIdentity(),
+  user_id: integer("user_id").notNull(),
+  question_id: text("question_id").notNull(),
+  marks: integer("marks").notNull(),
+  max_marks: integer("max_marks").notNull(),
+  date: timestamp("date", { withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
 
