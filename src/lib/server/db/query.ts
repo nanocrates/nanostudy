@@ -115,9 +115,8 @@ export const fetchMultimathsQuestionByIdHandle = async ({ questionId, generatedV
             // I've mostly done this already, but we still need to query for the actual part data (as there's currently no *easy* way of getting the reusable templates)
             continue;
         }
-        const marks = stepQuestions.reduce((total, step) => total + step.marks, 0);
 
-        return new MultimathsQuestion(rootQuestion.id, rootQuestion.prompt, marks, stepQuestions);
+        return new MultimathsQuestion(rootQuestion.id, rootQuestion.prompt, stepQuestions);
     }
     throw new Error(`Failed to generate valid multimaths question ${questionId} after 20 attempts.`);
 }

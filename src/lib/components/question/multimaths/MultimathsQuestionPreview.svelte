@@ -3,10 +3,12 @@
 
     let finalAnswer = $derived(question.answer.display());
     import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+    import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
+    import AnswerDisplay from "#lib/components/question/display/AnswerDisplay.svelte";
 </script>
 
-<h3>{question.prompt}</h3>
-<p class="answer-text">{finalAnswer}</p>
+<PromptDisplay text={question.prompt} />
+<AnswerDisplay text={finalAnswer} />
 
 <details>
     <summary>View steps</summary>

@@ -1,33 +1,17 @@
 <script lang="ts">
   type Props = {
-    submit: (value: string) => void;
+    value: string;
   };
 
-  let { submit }: Props = $props();
-  let inputBox: HTMLInputElement | undefined = $state();
-
-  function handleKeydown(event) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      submitInputBox();
-    }
-  }
-
-  function submitInputBox() {
-    const value = inputBox.value.trim();
-    submit(value);
-    inputBox.value = ''; // maybe remove this?
-  }
+  let { value }: Props = $props();
 </script>
 
 <div class="input-container">
-  <input
-    bind:this={inputBox}
-    type="text"
-    class="text-input text-input-accent"
-    onkeydown={(e) => e.key === "Enter" && submitInputBox()}
-  />
-  <button class="btn btn-accent" onclick={submitInputBox}>Submit</button>
+    <input
+        bind:value={value}
+        type="text"
+        class="text-input text-input-accent"
+    />
 </div>
 
 <style>

@@ -8,6 +8,7 @@
     import MultistepQuestionWorkspace from "#lib/components/question/multistep/MultistepQuestionWorkspace.svelte";
     import MathsQuestionWorkspace from "#lib/components/question/maths/MathsQuestionWorkspace.svelte";
     import MultimathsQuestionWorkspace from "#lib/components/question/multimaths/MultimathsQuestionWorkspace.svelte";
+    import HintDisplay from "#lib/components/question/display/HintDisplay.svelte";
 
     interface Props {
         question: Question;
@@ -15,6 +16,13 @@
     }
 
     let { question, submit }: Props = $props();
+
+    function handleKeydown(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+                submitInputBox();
+        }
+    }
 
     async function submitAnswer(value) {
         let result: QuestionAttempt;
@@ -33,7 +41,7 @@
     }
 </script>
 
-<div class="card">
+<div class="card" onkeydown={(e) => e.key === "Enter" && submitInputBox()}>
 
 <MarksDisplay marks={question.marks} />
 
@@ -50,5 +58,7 @@
 {:else}
     <div>Loading question...</div>
 {/if}
+
+<HintDisplay text={question.answer.hint()} />
 
 </div>

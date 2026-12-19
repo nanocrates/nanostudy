@@ -1,18 +1,11 @@
 <script lang="ts">
     let { question } = $props();
 
-    import BasicQuestionDisplay from "#lib/components/question/basic/BasicQuestionDisplay.svelte";
-    import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+    import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
+    import AnswerDisplay from "#lib/components/question/display/AnswerDisplay.svelte";
+    import ExplanationDisplay from "#lib/components/question/display/ExplanationDisplay.svelte";
 </script>
 
-<BasicQuestionDisplay {question} />
-
-<span class="answer-text">{question.answer.display()}</span>
-
-{#if question.answer.explanation()}
-<details>
-    <summary>View explanation</summary>
-    <p>{question.answer.explanation()}</p>
-</details>
-{/if}
+<PromptDisplay text={question.prompt} />
+<AnswerDisplay text={question.answer.display()} />
 

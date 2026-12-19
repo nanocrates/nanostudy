@@ -6,6 +6,7 @@
     import MultistepQuestionPreview from "#lib/components/question/multistep/MultistepQuestionPreview.svelte";
     import MathsQuestionPreview from "#lib/components/question/maths/MathsQuestionPreview.svelte";
     import MultimathsQuestionPreview from "#lib/components/question/multimaths/MultimathsQuestionPreview.svelte";
+    import ExplanationDisplay from "#lib/components/question/display/ExplanationDisplay.svelte";
 </script>
 
 <div class="card question-card">
@@ -23,5 +24,7 @@
 {:else}
 <div>Loading question preview...</div>
 {/if}
+
+<ExplanationDisplay {question} />
 
 </div>

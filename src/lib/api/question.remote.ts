@@ -84,9 +84,8 @@ export const fetchMultistepQuestionById = query(
         );
 
         const steps = stepQuestions.filter((q): q is Question => q !== null);
-        const marks = steps.reduce((total: number, step: Question) => total + step.marks, 0);
 
-        return new MultistepQuestion(ms.id, ms.prompt, marks, steps);
+        return new MultistepQuestion(ms.id, ms.prompt, steps);
     }
 );
 

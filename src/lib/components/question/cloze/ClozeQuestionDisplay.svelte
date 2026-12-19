@@ -2,13 +2,8 @@
     let { question } = $props();
     let prompt = $derived(question.prompt.replaceAll("{}", "___"));
 
-    import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+    import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
 </script>
 
-<MathsRenderer>
-    <span class="question-prompt">{@html prompt}</span>
-</MathsRenderer>
-
-
-{prompt}
+<PromptDisplay text={prompt} />
 

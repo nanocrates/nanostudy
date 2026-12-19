@@ -1,8 +1,8 @@
 <script lang="ts">
     let { question } = $props();
 
-    import BasicQuestionDisplay from "#lib/components/question/basic/BasicQuestionDisplay.svelte";
+    import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
 </script>
 
-<BasicQuestionDisplay {question} />
+<PromptDisplay text={question.prompt} />
 

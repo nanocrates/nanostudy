@@ -1,12 +1,8 @@
 <script lang="ts">
     let { question } = $props();
 
-    import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+    import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
 </script>
 
-<span class="question-prompt">
-    <MathsRenderer>
-        {question.prompt}
-    </MathsRenderer>
-</span>
+<PromptDisplay text={question.prompt} />
 

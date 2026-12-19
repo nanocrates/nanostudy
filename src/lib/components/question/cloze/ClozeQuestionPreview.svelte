@@ -1,7 +1,7 @@
 <script lang="ts">
     let { question } = $props();
 
-    import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+    import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
 
     let questionHtml = question.prompt;
     for (const validAnswer of question.answer.answerBoxes) {
@@ -10,18 +10,7 @@
     }
 </script>
 
-<span class="question-prompt">
-    <MathsRenderer>
-        {@html questionHtml}
-    </MathsRenderer>
-</span>
-
-{#if question.answer.explanation()}
-<details>
-    <summary>View explanation</summary>
-    <p>{question.answer.explanation()}</p>
-</details>
-{/if}
+<PromptDisplay text={questionHtml} useHtml={true} />
 
 <style>
 </style>
