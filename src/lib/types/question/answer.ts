@@ -4,15 +4,25 @@ export abstract class Answer {
     public abstract display(): string;
     public abstract hint(): string | null;
     public abstract explanation(): string | null;
-    public abstract isCorrect(studentAnswer: string): boolean;
+    public abstract awardMarks(studentAnswer: string): number;
 }
 
-export class AnswerSubmissionResult {
+export class QuestionAttempt {
     constructor(
         public question: Question,
-        public isCorrect: boolean,
+        public marksAwarded: number,
         public studentAnswer: string | undefined,
-        public steps: AnswerSubmissionResult[] | undefined = undefined,
+        public steps: QuestionAttempt[] | undefined = undefined,
     ) {}
+
+    serialise(): any {
+        return {
+            questionId: this.question.id,
+            marks: this.marksAwarded,
+            max_marks: this.question.marks,
+            studentAnswer: this.studentAnswer,
+            steps: this.steps?.map(step => step.serialise()),
+        };
+    }
 }
 

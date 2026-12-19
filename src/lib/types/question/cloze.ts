@@ -10,7 +10,8 @@ export class ClozeQuestion extends Question {
         prompt: string,
         answer: ClozeAnswer,
     ) {
-        super(id, prompt, answer);
+        let marks = answer.answerBoxes.length;
+        super(id, prompt, marks, answer);
     }
 
     static async load(id: string): Promise<ClozeQuestion | null> {
@@ -44,15 +45,15 @@ export class ClozeAnswer extends Answer {
         return this.clozeExplanation;
     }
 
-    public isCorrect(studentAnswer: string): boolean {
+    public awardMarks(studentAnswer: string, maxMarks: number): number {
+        let marks = maxMarks;
         let studentAnswers = studentAnswer.trim().split("; ")
         for (let i = 0; i < studentAnswers.length; i++) {
-            console.log(this.answerBoxes[i], "correct");
-            console.log(studentAnswers[i], "attempt");
-            console.log(this.answerBoxes[i].includes(studentAnswers[i]));
-            if (!this.answerBoxes[i].includes(studentAnswers[i])) return false;
+            if (!this.answerBoxes[i].includes(studentAnswers[i])) {
+                marks--;
+            }
         }
-        return true;
+        return marks;
     }
 }
 

@@ -1,7 +1,7 @@
 import { query } from '$app/server';
 import { db } from '#lib/server/db';
 import { basic_questions, multistep_questions, multistep_question_parts, maths_questions, cloze_questions } from '#lib/server/db/schema';
-import { BasicQuestion, Question, AnswerSubmissionResult, MultistepQuestion, MathsQuestion } from '#lib/types/question';
+import { BasicQuestion, Question, MultistepQuestion, MathsQuestion } from '#lib/types/question';
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { error } from '@sveltejs/kit';
@@ -28,6 +28,7 @@ export const fetchBasicQuestionById = query(
         return new BasicQuestion(
             bq.id,
             bq.prompt,
+            bq.marks,
             new BasicAnswer(bq.answers, bq.hint, bq.explanation),
         );
     }
@@ -79,12 +80,13 @@ export const fetchMultistepQuestionById = query(
         `);
 
         const stepQuestions = await Promise.all(
-            partsData.map((part) => Question.load(part.part_question_id))
+            partsData.map((part: typeof multistep_question_parts.$inferSelect) => Question.load(part.part_question_id))
         );
 
         const steps = stepQuestions.filter((q): q is Question => q !== null);
+        const marks = steps.reduce((total: number, step: Question) => total + step.marks, 0);
 
-        return new MultistepQuestion(ms.id, ms.prompt, steps);
+        return new MultistepQuestion(ms.id, ms.prompt, marks, steps);
     }
 );
 
@@ -105,6 +107,7 @@ export const fetchMathsQuestionTemplateById = query(
         let question = new MathsQuestionTemplate(
             data.id,
             data.prompt,
+            data.marks,
             data.constrained,
             data.derived,
             data.constraints,
@@ -154,18 +157,3 @@ export const getQuestion = query(
     }
 );
 
-export const checkAnswer = query(
-    v.object({
-        questionId: v.string(),
-        answerAttempt: v.string(),
-    }),
-    async ({ questionId, answerAttempt }): Promise<AnswerSubmissionResult> => {
-        const question: Question | null = await Question.load(questionId);
-        if (!question) { throw error(404, 'Question not found'); }
-        if (!question.answer) { throw error(404, 'Question does not have an answer'); }
-
-        const isCorrect: boolean = question.answer.isCorrect(answerAttempt);
-
-        return new AnswerSubmissionResult(question, isCorrect, answerAttempt);
-    }
-);

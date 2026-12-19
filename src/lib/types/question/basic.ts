@@ -8,9 +8,10 @@ export class BasicQuestion extends Question {
     constructor(
         id: string,
         prompt: string,
+        marks: number,
         answer: BasicAnswer,
     ) {
-        super(id, prompt, answer);
+        super(id, prompt, marks, answer);
     }
 
     static async load(id: string): Promise<BasicQuestion | null> {
@@ -39,9 +40,9 @@ export class BasicAnswer extends Answer {
         return this.basicExplanation;
     }
 
-    public isCorrect(studentAnswer: string): boolean {
+    public awardMarks(studentAnswer: string, maxMarks: number): number {
         let trimmedStudentAnswer = studentAnswer.trim();
-        return this.validAnswers.includes(trimmedStudentAnswer);
+        return this.validAnswers.includes(trimmedStudentAnswer) ? maxMarks : 0;
     }
 }
 

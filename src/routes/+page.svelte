@@ -1,8 +1,7 @@
 <script lang="ts">
 import './layout.css';
-import Badge from "#lib/components/Badge.svelte";
-import TestWorkspace from "#lib/components/TestWorkspace.svelte";
-import MathsRenderer from "#lib/components/MathsRenderer.svelte";
+import Badge from "#lib/components/markup/Badge.svelte";
+import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
 import { hasLaunched } from "#lib/data/countdown.ts"
 </script>
 
@@ -31,9 +30,7 @@ import { hasLaunched } from "#lib/data/countdown.ts"
 
                 <div class="tryit-widget-slot">
                     <h3>Try a practice question</h3>
-                    <MathsRenderer>
                     <TestWorkspace questionIds={["example-bidmas"]} hideMetadata=true />
-                    </MathsRenderer>
                 </div>
             </div>
         </section>

@@ -102,7 +102,6 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--nano-fg-primary-color);
     font-weight: 700;
     line-height: 1.15;
-    margin: 0;
 }
 
 h1 {
@@ -359,3 +358,11 @@ hr {
         padding: 0.15rem;;
     }
 }
+
+.mark-display {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--nano-fg-muted-color);
+    padding-bottom: 0.125rem;
+}
+

@@ -1,7 +1,7 @@
-import type { Handle, Transport } from '@sveltejs/kit/hooks';
+import type { Transport } from '@sveltejs/kit/hooks';
 import { Course, CourseTopic } from '#lib/types/curriculum';
 import { Lesson } from '#lib/types/lesson';
-import { Question, Answer, BasicQuestion, BasicAnswer, ClozeQuestion, ClozeAnswer, MultistepQuestion, AnswerSubmissionResult, MathsQuestion } from '#lib/types/question';
+import { Question, Answer, BasicQuestion, BasicAnswer, ClozeQuestion, ClozeAnswer, MultistepQuestion, QuestionAttempt, MathsQuestion } from '#lib/types/question';
 import { MathsQuestionTemplate } from '#lib/generator';
 import { MathsAnswer } from '#lib/types/question/maths';
 import { MultimathsQuestion } from '#lib/types/question/multimaths';
@@ -23,7 +23,7 @@ const models: Record<string, any> = {
     MathsQuestionTemplate,
     MultimathsQuestion,
     MathsAnswer,
-    AnswerSubmissionResult,
+    QuestionAttempt,
     User,
     UserStatistics,
 };

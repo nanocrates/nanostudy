@@ -10,6 +10,7 @@ export class MathsQuestionTemplate {
     constructor(
         public id: string,
         public prompt: string,
+        public marks: number,
         public constrained: ConstrainedVariable[],
         public derived: DerivedVariable[],
         public constraints: string[],
@@ -42,7 +43,7 @@ export class MathsQuestionTemplate {
                         validateConstraint(constraint, variables);
                     } catch (error) {
                         console.log("Constraint validation failed, retrying...", error);
-                        continue;
+                        continue; // TODO: USE A VALIDITY FLAG AND RETRY PROPERLY
                     }
                 }
                 return variables;
@@ -63,6 +64,7 @@ export class MathsQuestionTemplate {
             let question = new MathsQuestion(
                 this.id,
                 this.prompt,
+                this.marks,
                 new MathsAnswer(
                     [...this.answers], // HACK: Oh, this line... I have no idea why it's the same answer object across steps, but I guess it is. This seems to work - for now.
                     this.hint,
@@ -93,7 +95,6 @@ export function validateConstraint(constraint: string, variables: GeneratedVaria
         let expressionWithValues = insertVariablesIntoExpression(constraint, variables);
         let parsedExpression = parseTex(expressionWithValues);
         evaluatedValue = evaluate(parsedExpression).toNumericValue().toString();
-        console.log(evaluatedValue, "evaluatedValue in constraint")
     } catch (error) {
         console.error(`Schema error evaluating constraint ${constraint} with variables ${JSON.stringify(variables)}: ${error}`);
         throw new SyntaxError("Constraint is syntactically invalid: " + error);

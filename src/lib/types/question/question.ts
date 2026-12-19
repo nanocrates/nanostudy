@@ -5,6 +5,7 @@ export abstract class Question<T extends Answer = Answer> {
     constructor(
         public id: string,
         public prompt: string,
+        public marks: number = 1,
         public answer: T,
     ) {}
 

@@ -19,6 +19,7 @@ export const fetchMathsQuestionTemplateById = async ({ questionId }: { questionI
     let question = new MathsQuestionTemplate(
         data.id,
         data.prompt,
+        data.marks,
         data.constrained,
         data.derived,
         data.constraints,
@@ -43,6 +44,7 @@ export const fetchMultimathsQuestionByIdHandle = async ({ questionId, generatedV
     let rootTemplate = new MathsQuestionTemplate(
         multimathsData.id,
         multimathsData.prompt,
+        0,
         multimathsData.constrained,
         multimathsData.derived,
         multimathsData.constraints,
@@ -108,15 +110,14 @@ export const fetchMultimathsQuestionByIdHandle = async ({ questionId, generatedV
             if (error instanceof SyntaxError) {
                 throw new SyntaxError(`Syntax error in derived variable expression for multimaths question ${questionId}: ${error.message}`);
             }
-            console.log("error in main query:", error);
             // Otherwise, try again with different generated variables, in case the first attempt failed due to invalid derived variable values.
             // TODO: Optimise this so we don't have to query the database every time we retry.
             // I've mostly done this already, but we still need to query for the actual part data (as there's currently no *easy* way of getting the reusable templates)
-            // LOG: console.log(`Error generating multimaths question ${questionId}:`, error);
             continue;
         }
-        // LOG: console.log(`Successfully generated multimaths question ${questionId} with ${stepQuestions.length} steps`);
-        return new MultimathsQuestion(rootQuestion.id, rootQuestion.prompt, stepQuestions);
+        const marks = stepQuestions.reduce((total, step) => total + step.marks, 0);
+
+        return new MultimathsQuestion(rootQuestion.id, rootQuestion.prompt, marks, stepQuestions);
     }
     throw new Error(`Failed to generate valid multimaths question ${questionId} after 20 attempts.`);
 }

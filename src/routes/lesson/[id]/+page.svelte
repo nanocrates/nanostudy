@@ -1,18 +1,16 @@
 <script lang="ts">
-    import LessonCard from "#lib/components/LessonCard.svelte";
-    import QuestionPreview from "#lib/components/QuestionPreview.svelte";
-    import LearnButton from "#lib/components/LearnButton.svelte";
-    import TestButton from "#lib/components/TestButton.svelte";
-    import ReadContentDisplay from "#lib/components/ReadContentDisplay.svelte";
-    import MathsRenderer from "#lib/components/MathsRenderer.svelte";
-    import MarkdownRenderer from "#lib/components/MarkdownRenderer.svelte";
+    import LessonCard from "#lib/components/curriculum/LessonCard.svelte";
+    import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+    import LearnButton from "#lib/components/lesson/LearnButton.svelte";
+    import TestButton from "#lib/components/lesson/TestButton.svelte";
+    import ReadContentDisplay from "#lib/components/lesson/ReadContentDisplay.svelte";
+    import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+    import MarkdownRenderer from "#lib/components/renderer/MarkdownRenderer.svelte";
     
     let { data } = $props();
 </script>
 
 <h3 class="lesson-title">{data.lesson.title}</h3>
-
-<MathsRenderer>
 
 <div class="lesson-container card">
 
@@ -34,9 +32,9 @@
 
     <hr/>
 
-    <MarkdownRenderer>
-    <ReadContentDisplay readContent={data.lesson.readContent} />
-    </MarkdownRenderer>
+    <MathsRenderer> <MarkdownRenderer>
+        <ReadContentDisplay readContent={data.lesson.readContent} />
+    </MarkdownRenderer> </MathsRenderer>
     <hr />
 
     <h3>Lesson content</h3>
@@ -47,8 +45,6 @@
     {/each}
 
 </div>
-
-</MathsRenderer>
 
 <style>
 .lesson-container {

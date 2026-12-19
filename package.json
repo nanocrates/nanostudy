@@ -1,56 +1,50 @@
 {
-	"name": "nanostudy",
-	"private": true,
-	"version": "0.0.1",
-	"type": "module",
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"sync-content": "bun run scripts/sync-content.ts",
-		"validate-content": "bun run scripts/validate-content.ts"
-	},
-	"devDependencies": {
-		"@sveltejs/adapter-auto": "^8.0.0",
-		"@sveltejs/kit": "^3.2.0",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@tailwindcss/vite": "^4.3.5",
-		"drizzle-kit": "^1.0.0-rc.5-ab785fc",
-		"svelte": "^5.57.3",
-		"svelte-check": "^4.7.8",
-		"tailwindcss": "^4.3.5",
-		"typescript": "^6.0.3",
-		"vite": "^8.3.8"
-	},
-	"dependencies": {
-		"@cortex-js/compute-engine": "^0.178.0",
-		"@khanacademy/kas": "^3.1.1",
-		"@rod2ik/tikzjax": "^1.6.0",
-		"@sveltejs/adapter-bun": "^1.0.1",
-		"bcrypt": "^6.0.0",
-		"chart.js": "^4.6.3",
-		"dotenv": "^18.0.10",
-		"drizzle-orm": "^1.0.0-rc.5-ab785fc",
-		"json5": "^2.2.3",
-		"katex": "^0.19.1",
-		"marked": "^18.2.0",
-		"mathjs": "^15.2.0",
-		"mathlive": "^0.111.4",
-		"postgres": "^3.4.9",
-		"rehype-katex": "^7.0.1",
-		"rehype-stringify": "^10.0.1",
-		"remark-math": "^6.0.0",
-		"remark-parse": "^11.0.0",
-		"remark-rehype": "^11.1.2",
-		"tex-math-parser": "^2.0.5",
-		"unified": "^11.0.5",
-		"valibot": "^1.5.0"
-	},
-	"imports": {
-		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
-	}
+    "name": "nanostudy",
+    "private": true,
+    "version": "0.0.1",
+    "type": "module",
+    "scripts": {
+        "dev": "vite dev",
+        "build": "vite build",
+        "preview": "vite preview",
+        "prepare": "svelte-kit sync || echo ''",
+        "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+        "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+        "sync-content": "bun run scripts/sync-content.ts",
+        "validate-content": "bun run scripts/validate-content.ts"
+    },
+    "devDependencies": {
+        "@sveltejs/adapter-auto": "^8.0.1",
+        "@sveltejs/kit": "^3.5.3",
+        "@sveltejs/vite-plugin-svelte": "^7.3.3",
+        "@tailwindcss/vite": "^4.3.5",
+        "drizzle-kit": "^1.0.0-rc.5-ab785fc",
+        "json5": "^2.2.3",
+        "svelte": "^5.61.1",
+        "svelte-check": "^4.8.1",
+        "typescript": "^6.0.3",
+        "vite": "^8.4.4"
+    },
+    "dependencies": {
+        "@cortex-js/compute-engine": "^0.178.0",
+        "@sveltejs/adapter-bun": "^1.0.3",
+        "bcrypt": "^6.0.0",
+        "dotenv": "^18.0.10",
+        "drizzle-orm": "^0.45.4",
+        "marked": "^18.4.2",
+        "mathjs": "^15.3.0",
+        "mathlive": "^0.111.4",
+        "postgres": "^4.3.0",
+        "valibot": "^1.6.0"
+    },
+    "imports": {
+        "#lib": "./src/lib/index.js",
+        "#lib/*": "./src/lib/*"
+    },
+    "extends": "$app/tsconfig",
+    "compilerOptions": {
+        "paths": {
+            "#lib/*": ["./src/lib/*"]
+        }
+    }
 }

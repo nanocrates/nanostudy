@@ -8,8 +8,6 @@ export function parseTex(tex: string): Expression {
         .replaceAll("\\begin{pmatrix}", "(\\begin{pmatrix}")
         .replaceAll("\\end{pmatrix}", "\\end{pmatrix})");
 
-    console.log(simplifiedTex, "simplifiedTex");
-
     return simplify(simplifiedTex);
 }
 

@@ -9,22 +9,12 @@ export class UserStatistics {
     marksAwarded: number;
     marksLost: number;
     marksAnswered: number;
-    dailyMarks: { date: string, marks: number }[];
-    hourlyMarks: { hour: string, marks: number }[];
+    dailyMarks: { date: string; value: number }[];
+    hourlyMarks: { label: string; value: number }[];
+    hourlyAccuracy: { label: string; value: number }[];
+    percentageCorrect: number;
 
     static async load(): Promise<UserStatistics> {
         return await fetchUserStatistics();
-    }
-
-    async hourlyMarksBar() {
-        console.log(this.hourlyMarks);
-        let labels = [];
-        let data = [];
-        for (const { hour, marks } of this.hourlyMarks) {
-            labels.push(hour);
-            data.push(marks);
-        }
-        console.log( { labels, data } );
-        return { labels, data };
     }
 }

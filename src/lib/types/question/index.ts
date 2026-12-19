@@ -1,5 +1,5 @@
 export { Question } from "./question";
-export { Answer, AnswerSubmissionResult } from "./answer";
+export { Answer, QuestionAttempt } from "./answer";
 export { BasicQuestion, BasicAnswer } from "./basic";
 export { ClozeQuestion, ClozeAnswer } from "./cloze";
 export { MultistepQuestion } from "./multistep";

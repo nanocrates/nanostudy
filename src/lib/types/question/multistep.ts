@@ -13,8 +13,9 @@ export class MultistepQuestion extends Question {
         if (steps.length === 0) {
             throw new Error("MultistepQuestion must have at least one step.");
         }
-        let answer = steps[steps.length - 1].answer;
-        super(id, prompt, answer);
+        const answer = steps[steps.length - 1].answer;
+        const totalMarks = steps.reduce((sum, step) => sum + step.marks, 0);
+        super(id, prompt, totalMarks, answer);
         this.steps = steps;
     }
 

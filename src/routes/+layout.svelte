@@ -1,6 +1,6 @@
 <script lang="ts">
     import './layout.css';
-    import Header from "../lib/components/Header.svelte";
+    import Header from "#lib/components/page/Header.svelte";
     import favicon from '#lib/assets/favicon.svg';
 
     let { children } = $props();

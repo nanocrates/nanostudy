@@ -2,7 +2,6 @@ import { fetchMathsQuestionById } from "#lib/api/question.remote";
 import { Question } from "#lib/types/question/question";
 import { Answer } from "#lib/types/question/answer";
 import { evaluate, number, round } from "mathjs";
-import { parse } from "@cortex-js/compute-engine"
 import { parseTex } from "#lib/generator/simplify";
 
 export type GeneratedVariable = {
@@ -16,9 +15,10 @@ export class MathsQuestion extends Question<MathsAnswer> {
     constructor(
         id: string,
         prompt: string,
+        marks: number,
         answer: MathsAnswer,
     ) {
-        super(id, prompt, answer);
+        super(id, prompt, marks, answer);
     }
 
     static async load(id: string): Promise<MathsQuestion | null> {
@@ -55,30 +55,25 @@ export class MathsAnswer extends Answer {
         return this.mathsExplanation;
     }
 
-    public isCorrect(studentAnswer: string): boolean {
+    public awardMarks(studentAnswer: string, maxMarks: number): number {
         studentAnswer = studentAnswer.slice(1, -1); // remove $ signs
         if (this.markingType == "cas") {
-            return this.isCorrectCas(studentAnswer);
+            return this.isCorrectCas(studentAnswer) ? maxMarks : 0;
         } else if (this.markingType == "identity") {
-            return this.isCorrectCas(studentAnswer, false);
+            return this.isCorrectCas(studentAnswer, false) ? maxMarks : 0;
         } else if (this.markingType == "approx") {
-            return this.isValidApprox(studentAnswer);
+            return this.isValidApprox(studentAnswer) ? maxMarks : 0;
         }
         throw new Error(`Unknown marking type: ${this.markingType}`);
     }
 
     public isCorrectCas(studentAnswer: string, requireForm: boolean = true): boolean {
         const studentExpr = parseTex(studentAnswer);
-            console.log(studentAnswer, "studentAnswer");
         if (studentExpr == undefined || studentExpr == null) {
             console.log("Failed to parse student answer, their raw latex answer was", studentAnswer);
         }
         for (const validAnswer of this.validAnswers) {
-            console.log(validAnswer, "validAnswer");
             let validExpr = parseTex(validAnswer);
-            console.log(`Checking student answer (raw was '${studentAnswer}') against valid answer (raw is '${validAnswer}')`);
-            console.log(validExpr);
-            console.log(studentExpr);
             if (!requireForm) {
                 const identityResult = studentExpr.isIdenticallyEqual(validExpr);
                 if (identityResult) return true;
@@ -90,27 +85,26 @@ export class MathsAnswer extends Answer {
         return false;
     }
 
-    public isValidApprox(studentAnswer: string): boolean {                                 
-        const studentStr = String(studentAnswer).trim();                               
-        if (!studentStr) return false;                                                 
+    public isValidApprox(studentAnswer: string): boolean {
+        const studentStr = String(studentAnswer).trim();
+        if (!studentStr) return false;
 
         let studentNum: number;
         try {
-            studentNum = number(studentStr) as number;                               
+            studentNum = number(studentStr) as number;
         } catch (e) {
             return false; // they didn't even type a number, so it's definitely wrong
         }
-        const decimalPart = studentStr.split('.')[1];                                  
-        const precision = decimalPart ? decimalPart.length : 0;                        
+        const decimalPart = studentStr.split('.')[1];
+        const precision = decimalPart ? decimalPart.length : 0;
 
-        for (let exactAnswer of this.validAnswers) {                                       
-            const exactNum = number(String(exactAnswer)) as number;                        
-            if (studentNum === round(exactNum, precision)) {                                  
-                return true;                                                               
-            }                                                                              
-        }                                                                                  
-        return false;                                                                      
+        for (let exactAnswer of this.validAnswers) {
+            const exactNum = number(String(exactAnswer)) as number;
+            if (studentNum === round(exactNum, precision)) {
+                return true;
+            }
+        }
+        return false;
     }
-
 }
 
