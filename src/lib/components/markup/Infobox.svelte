@@ -53,7 +53,7 @@
 <style>
 .infobox-block {
     margin: 0.5rem 0;
-    background-color: color-mix(in srgb, var(--color, transparent) 10%, var(--nano-bg-primary-color));
+    background-color: color-mix(in srgb, var(--color, transparent) 4%, var(--nano-bg-primary-color));
     border: 1px solid var(--color, var(--nano-border-subtle-color));
     border-radius: 6px;
     padding: 0.175rem 0.625rem;
