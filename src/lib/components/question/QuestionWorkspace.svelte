@@ -1,6 +1,5 @@
 <script lang="ts">
     import { Question, QuestionAttempt } from "#lib/types/question";
-    import { logTestQuestion } from "#lib/api/statistics.remote.ts";
     import MarksDisplay from "#lib/components/markup/MarkDisplay.svelte";
     import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
     import BasicQuestionWorkspace from "#lib/components/question/basic/BasicQuestionWorkspace.svelte";
@@ -17,14 +16,19 @@
 
     let { question, submit }: Props = $props();
 
+    let value = $state("");
+    let canSubmit = $derived(question.type !== "multistep" && question.type !== "multimaths" || value);
+
     function handleKeydown(event) {
+        if (!canSubmit) return;
         if (event.key === 'Enter') {
             event.preventDefault();
-                submitInputBox();
+            submitAnswer();
         }
     }
 
-    async function submitAnswer(value) {
+    async function submitAnswer() {
+        if (!canSubmit) return;
         let result: QuestionAttempt;
         if (value instanceof QuestionAttempt) {
             result = value;
@@ -37,28 +41,30 @@
 
     async function submitCheckedAnswer(answer: QuestionAttempt) {
         submit(answer);
-        await logTestAnswer(answer);
     }
 </script>
 
-<div class="card" onkeydown={(e) => e.key === "Enter" && submitInputBox()}>
+<div class="card" onkeydown={handleKeydown}>
 
-<MarksDisplay marks={question.marks} />
+    <MarksDisplay marks={question.marks} />
 
-{#if question.type === "basic"}
-<BasicQuestionWorkspace {question} submit={submitAnswer} />
-{:else if question.type === "cloze"}
-<ClozeQuestionWorkspace {question} submit={submitAnswer} />
-{:else if question.type === "multistep"}
-<MultistepQuestionWorkspace {question} submit={submitAnswer} />
-{:else if question.type === "maths"}
-<MathsQuestionWorkspace {question} submit={submitAnswer} />
-{:else if question.type === "multimaths"}
-<MultimathsQuestionWorkspace {question} submit={submitAnswer} />
-{:else}
-    <div>Loading question...</div>
-{/if}
+    {#if question.type === "basic"}
+        <BasicQuestionWorkspace {question} bind:value />
+    {:else if question.type === "cloze"}
+        <ClozeQuestionWorkspace {question} bind:value />
+    {:else if question.type === "maths"}
+        <MathsQuestionWorkspace {question} bind:value />
+    {:else if question.type === "multistep"}
+        <MultistepQuestionWorkspace {question} bind:value />
+    {:else if question.type === "multimaths"}
+        <MultimathsQuestionWorkspace {question} bind:value />
+    {:else}
+        <div>Loading question...</div>
+    {/if}
 
-<HintDisplay text={question.answer.hint()} />
+    <HintDisplay text={question.answer.hint()} />
 
+    {#if canSubmit}
+        <button class="btn btn-accent" onclick={submitAnswer}>Submit</button>
+    {/if}
 </div>

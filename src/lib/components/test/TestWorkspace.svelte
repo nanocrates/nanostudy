@@ -6,6 +6,7 @@
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
     import TestCompletionSummary from "#lib/components/test/TestCompletionSummary.svelte";
     import { getQuestion } from "#lib/api/question.remote.ts";
+    import { logTestQuestion } from "#lib/api/statistics.remote.ts";
 
     let currentQuestionNumber = $state(1);
     let currentQuestionId = $derived(questionIds[currentQuestionNumber - 1]);

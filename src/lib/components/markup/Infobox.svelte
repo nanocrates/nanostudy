@@ -1,42 +1,53 @@
 <script lang="ts">
-    let { label, content, collapsible, color } = $props();
-
+    import type { Snippet } from "svelte";
     import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+
+    type Props = {
+        label?: string;
+        content?: string;
+        children?: Snippet;
+        collapsible?: boolean;
+        color?: string;
+    };
+
+    let { label, content, children, collapsible, color }: Props = $props();
+
+    let hasBody = $derived(Boolean(content || children));
 </script>
 
 {#snippet labelContent()}
-    <div class="infobox-label">{label}</div>
-{/snippet}
-{#snippet contentContent()}
-    <div class="infobox-content">
-        <MathsRenderer>
-            {content}
-        </MathsRenderer>
+    <div class="infobox-label">
+        {label}
+        {#if collapsible} &#9660; {/if}
     </div>
 {/snippet}
-    
-{#if label && content}
-<div class="infobox-block" style:--color={color}>
-    {#if collapsible}
-        <details>
-            <summary class="infobox-label-summary">
-                {#if label}
-                    {@render labelContent()}
-                {/if}
-            </summary>
-            {#if content}
-                {@render contentContent()}
-            {/if}
-        </details>
-    {:else}
-        {#if label}
-            {@render labelContent()}
+
+{#snippet contentContent()}
+    <div class="infobox-content">
+        {#if children}
+            {@render children()}
+        {:else}
+            <MathsRenderer>
+                {content}
+            </MathsRenderer>
         {/if}
-        {#if content}
+    </div>
+{/snippet}
+
+{#if label && hasBody}
+    <div class="infobox-block" style:--color={color}>
+        {#if collapsible}
+            <details>
+                <summary class="infobox-label-summary">
+                    {@render labelContent()}
+                </summary>
+                {@render contentContent()}
+            </details>
+        {:else}
+            {@render labelContent()}
             {@render contentContent()}
         {/if}
-    {/if}
-</div>
+    </div>
 {/if}
 
 <style>
@@ -57,13 +68,11 @@
     margin: 0;
 }
 
-
 .infobox-label-summary {
     display: block;
     cursor: pointer;
     list-style: none;
 }
-
 
 .infobox-content {
     margin: 0;
@@ -72,3 +81,4 @@
     color: var(--nano-fg-primary-color);
 }
 </style>
+

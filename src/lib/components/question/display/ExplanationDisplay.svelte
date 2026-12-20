@@ -5,4 +5,4 @@
     import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 </script>
 
-<Infobox label="View explanation" content={text} collapsible={true} />
+<Infobox label="Explanation" content={text} collapsible={true} />

@@ -28,10 +28,11 @@
 
     {#if isMultiStep}
         <div class="steps-container">
-            <span class="label steps-label">Steps breakdown</span>
-            {#each answerAttempt.steps as step}
-                <svelte:self answerAttempt={step} />
-            {/each}
+            <Infobox label="Steps breakdown" collapsible={true}>
+                {#each answerAttempt.steps as step}
+                    <svelte:self answerAttempt={step} />
+                {/each}
+            </Infobox>
         </div>
     {/if}
 </div>
@@ -45,10 +46,6 @@
         margin-bottom: 0.625rem;
     }
 
-    .question-header {
-        margin-bottom: 0.375rem;
-    }
-
     .correct {
         color: var(--nano-fg-positive-color);
     }
@@ -57,40 +54,11 @@
         color: var(--nano-fg-negative-color);
     }
 
-    .status-card {
-        padding: 0.375rem 0.625rem;
-        border-radius: 6px;
-        border: 1px solid var(--nano-border-color);
-        margin-bottom: 0.375rem;
-    }
-
-    .status-card.correct {
-        background-color: color-mix(in srgb, var(--nano-bg-positive-color) 8%, transparent);
-        border-color: color-mix(in srgb, var(--nano-bg-positive-color) 25%, transparent);
-    }
-
-    .status-card.incorrect {
-        background-color: color-mix(in srgb, var(--nano-bg-negative-color) 8%, transparent);
-        border-color: color-mix(in srgb, var(--nano-bg-negative-color) 25%, transparent);
-    }
-
     .status-title {
         font-weight: 700;
         font-size: 0.8125rem;
         margin-right: 0.5rem;
         margin-left: 0.15rem;
-    }
-
-    .status-detail {
-        font-size: 0.8125rem;
-        color: var(--nano-fg-primary-color);
-        display: inline-block;
-    }
-
-    .user-attempt {
-        display: block;
-        margin-top: 0.125rem;
-        color: var(--nano-fg-secondary-color);
     }
 
     .steps-container {

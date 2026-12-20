@@ -9,9 +9,9 @@
     import MultimathsQuestionDisplay from "#lib/components/question/multimaths/MultimathsQuestionDisplay.svelte";
 </script>
 
-{#if question.type === "cloze"}
+{#if question?.type === "cloze"}
 <ClozeQuestionDisplay {question} />
-{:else if question.type}
+{:else if question?.type}
     <PromptDisplay text={question.prompt} />
 {:else}
     <div>Loading question display...</div>

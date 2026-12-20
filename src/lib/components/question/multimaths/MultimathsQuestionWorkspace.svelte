@@ -1,5 +1,5 @@
 <script lang="ts">
-    let { question, submit } = $props();
+    let { question, value = $bindable("") } = $props();
 
     import { QuestionAttempt } from "#lib/types/question";
 
@@ -36,7 +36,7 @@
             question.answer.studentAnswer,
             answers,
         );
-        submit(result);
+        value = result;
     }
 </script>
 

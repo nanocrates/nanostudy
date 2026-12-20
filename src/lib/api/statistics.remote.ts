@@ -19,7 +19,7 @@ const filterSchema = v.object({
     evaluation: v.optional(v.nullable(v.string())),
 });
 
-function buildConditions(userId: string, table: typeof test_logs | typeof test_question_logs, filter: StatisticsFilter): SQL {
+function buildConditions(userId: number, table: typeof test_logs | typeof test_question_logs, filter: StatisticsFilter): SQL {
     const conditions: SQL[] = [sql`${table.user_id} = ${userId}`];
 
     if (filter.startDate) {
@@ -179,6 +179,31 @@ export const fetchUserStatistics = query(
     }
 );
 
+// USE RECURSION MORON IT IS NOT HARD
+export const parseJsonQuestionAttempt = query(
+    v.object({
+        questionAttempt: v.string(),
+    }),
+    async ({ questionAttempt }: { questionAttempt: string }): Promise<QuestionAttempt> => {
+        const parsed = JSON.parse(questionAttempt);
+        const question = await Question.load(parsed.question_id);
+        if (!question) {
+            throw new Error("Question not found");
+        }
+        const attempt = new QuestionAttempt(
+            question,
+            parsed.marksAwarded,
+            parsed.studentAnswer,
+        );
+        if (parsed.steps && parsed.steps.length > 0) {
+            attempt.steps = await Promise.all(parsed.steps.map(async (step: any) => {
+                return await parseJsonQuestionAttempt({ questionAttempt: JSON.stringify(step) });
+            }));
+        }
+        return attempt;
+    }
+);
+
 export const fetchQuestionHistory = query(
     filterSchema,
     async (filter: StatisticsFilter): Promise<QuestionAttempt[]> => {
@@ -195,14 +220,24 @@ export const fetchQuestionHistory = query(
             SELECT ${test_question_logs.question_id}, ${test_question_logs.marks}, ${test_question_logs.max_marks}, ${test_question_logs.answer_attempt}, ${test_question_logs.steps}
             FROM ${test_question_logs}
             WHERE ${where}
+            ORDER BY ${test_question_logs.date} DESC
+            LIMIT 50
         `);
 
-        return Promise.all(data.map(async (d) => new QuestionAttempt(
-            await Question.load(d.question_id),
-            d.marks,
-            d.answer_attempt,
-            d.steps,
-        )));
+        return Promise.all(data.map(async (d) => {
+            let steps: QuestionAttempt[] | undefined = undefined;
+            if (d.steps && d.steps.length > 0) {
+                steps = await Promise.all(d.steps.map(async (step: any) => {
+                    return await parseJsonQuestionAttempt({ questionAttempt: JSON.stringify(step) });
+                }));
+            }
+            return new QuestionAttempt(
+                await Question.load(d.question_id),
+                d.marks,
+                d.answer_attempt,
+                steps,
+            );
+        }));
     }
 );
 
@@ -214,17 +249,34 @@ export const logTestQuestion = query(
         const user = getUser();
         if (!user) return;
 
-        const steps = attempt.steps?.map((step: QuestionAttempt) => ({
+        let steps = attempt.steps?.map((step: QuestionAttempt) => ({
             question_id: step.question.id,
             marks: step.marksAwarded,
             max_marks: step.question.marks,
             answer_attempt: step.studentAnswer ?? null,
         }));
+        if (!steps) steps = null;
+        console.log("steps:", steps);
 
         await db.execute(sql`
             INSERT INTO ${test_question_logs}
-            (${sql.raw(test_question_logs.user_id.name)}, ${sql.raw(test_question_logs.question_id.name)}, ${sql.raw(test_question_logs.marks.name)}, ${sql.raw(test_question_logs.max_marks.name)}, ${sql.raw(test_question_logs.answer_attempt.name)}, ${sql.raw(test_question_logs.steps.name)})
-            VALUES (${user.id}, ${attempt.question.id}, ${attempt.marksAwarded}, ${attempt.question.marks}, ${attempt.studentAnswer ?? null}, ${steps})
+            (
+                ${sql.raw(test_question_logs.user_id.name)},
+                ${sql.raw(test_question_logs.question_id.name)},
+                ${sql.raw(test_question_logs.marks.name)},
+                ${sql.raw(test_question_logs.max_marks.name)},
+                ${sql.raw(test_question_logs.answer_attempt.name)},
+                ${sql.raw(test_question_logs.steps.name)}
+            )
+            VALUES
+            (
+                ${user.id},
+                ${attempt.question.id},
+                ${attempt.marksAwarded},
+                ${attempt.question.marks},
+                ${attempt.studentAnswer ?? null},
+                ${steps ? sql`${JSON.stringify(steps)}::jsonb` : null}
+            )
         `);
     }
 );

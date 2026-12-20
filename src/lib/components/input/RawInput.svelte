@@ -1,14 +1,10 @@
 <script lang="ts">
-  type Props = {
-    value: string;
-  };
-
-  let { value }: Props = $props();
+  let { value = $bindable("") } = $props();
 </script>
 
 <div class="input-container">
     <input
-        bind:value={value}
+        bind:value
         type="text"
         class="text-input text-input-accent"
     />
