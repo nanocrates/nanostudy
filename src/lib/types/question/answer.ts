@@ -26,3 +26,11 @@ export class QuestionAttempt {
     }
 }
 
+export class TestAttempt {
+    constructor(
+        public lessonId: string,
+        public marksAwarded: number,
+        public maxMarks: number,
+    ) {}
+}
+

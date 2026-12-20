@@ -7,6 +7,7 @@ import { MathsAnswer } from '#lib/types/question/maths';
 import { MultimathsQuestion } from '#lib/types/question/multimaths';
 import { User } from '#lib/types/user.ts';
 import { UserStatistics } from '#lib/user/statistics.ts';
+import { TestAttempt } from '#lib/types/question/answer.ts';
 
 const models: Record<string, any> = {
     Course,
@@ -24,6 +25,7 @@ const models: Record<string, any> = {
     MultimathsQuestion,
     MathsAnswer,
     QuestionAttempt,
+    TestAttempt,
     User,
     UserStatistics,
 };

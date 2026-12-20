@@ -6,6 +6,7 @@ import * as v from 'valibot';
 import { test_logs, test_question_logs } from "#lib/server/db/schema.ts";
 import { getUser, requireLogin } from "#lib/server/auth.ts";
 import { Question, QuestionAttempt } from "#lib/types/question";
+import { TestAttempt } from "#lib/types/question/answer.ts";
 
 export type StatisticsFilter = {
     startDate?: string | null;
@@ -256,7 +257,6 @@ export const logTestQuestion = query(
             answer_attempt: step.studentAnswer ?? null,
         }));
         if (!steps) steps = null;
-        console.log("steps:", steps);
 
         await db.execute(sql`
             INSERT INTO ${test_question_logs}
@@ -276,6 +276,35 @@ export const logTestQuestion = query(
                 ${attempt.question.marks},
                 ${attempt.studentAnswer ?? null},
                 ${steps ? sql`${JSON.stringify(steps)}::jsonb` : null}
+            )
+        `);
+    }
+);
+
+// TODO TOMORROW: TEST LOG TYPES AND THINGS.
+
+export const logTest = query(
+    v.object({
+        attempt: v.instance(TestAttempt),
+    }),
+    async ({ attempt }: { attempt: TestAttempt }) => {
+        const user = getUser();
+        if (!user) return;
+
+        await db.execute(sql`
+            INSERT INTO ${test_logs}
+            (
+                ${sql.raw(test_logs.user_id.name)},
+                ${sql.raw(test_logs.lesson_id.name)},
+                ${sql.raw(test_logs.marks.name)},
+                ${sql.raw(test_logs.max_marks.name)}
+            )
+            VALUES
+            (
+                ${user.id},
+                ${attempt.lessonId},
+                ${attempt.marksAwarded},
+                ${attempt.maxMarks}
             )
         `);
     }

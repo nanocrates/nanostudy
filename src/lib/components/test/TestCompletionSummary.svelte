@@ -17,7 +17,7 @@
 <div class="main-content">
     <div class="summary-card">
         <h3>Test complete!</h3>
-        <p class="score">You got <b>{correctCount}</b> out of <b>{results.length}</b> available marks (<b>{correctPercentage}%</b> accuracy).</p>
+        <p class="score">You got <b>{correctCount}</b> out of <b>{totalMarks}</b> available marks (<b>{correctPercentage}%</b> accuracy).</p>
         <p class="subtext">Here's a breakdown of what went well and the topics to work on next:</p>
     </div>
 
@@ -29,6 +29,7 @@
 
     <div class="actions">
         <a href="/home" class="btn">Return to home</a>
+        <a href="/lesson/{lesson.id}" class="btn">Return to lesson</a>
     </div>
 </div>
 

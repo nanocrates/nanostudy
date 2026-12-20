@@ -47,8 +47,8 @@ export class ClozeAnswer extends Answer {
 
     public awardMarks(studentAnswer: string, maxMarks: number): number {
         let marks = maxMarks;
-        let studentAnswers = studentAnswer.trim().split("; ")
-        for (let i = 0; i < studentAnswers.length; i++) {
+        let studentAnswers = studentAnswer.split("; ")
+        for (let i = 0; i < this.answerBoxes.length; i++) {
             if (!this.answerBoxes[i].includes(studentAnswers[i])) {
                 marks--;
             }

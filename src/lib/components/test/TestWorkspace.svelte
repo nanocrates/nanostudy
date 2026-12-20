@@ -6,7 +6,8 @@
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
     import TestCompletionSummary from "#lib/components/test/TestCompletionSummary.svelte";
     import { getQuestion } from "#lib/api/question.remote.ts";
-    import { logTestQuestion } from "#lib/api/statistics.remote.ts";
+    import { logTestQuestion, logTest } from "#lib/api/statistics.remote.ts";
+    import { QuestionAttempt, TestAttempt } from "#lib/types/question/answer.ts";
 
     let currentQuestionNumber = $state(1);
     let currentQuestionId = $derived(questionIds[currentQuestionNumber - 1]);
@@ -43,11 +44,24 @@
         currentAnswerAttempt = null;
         currentQuestion = null;
         currentQuestionNumber++;
+
+        if (currentQuestionNumber > questionIds.length) {
+            logTestAnswers(questionAttempts);
+        }
     }
 
     async function logTestQuestionAnswer(answer: QuestionAttempt) {
-        console.log("Logging test answer", answer);
         await logTestQuestion({attempt: answer});
+    }
+
+    async function logTestAnswers(answers: QuestionAttempt[]) {
+        const marksAwarded = answers.reduce((sum, attempt) => sum + attempt.marksAwarded, 0);
+        const maxMarks = answers.reduce((sum, attempt) => sum + attempt.question.marks, 0);
+        await logTest({ attempt: new TestAttempt(
+            lesson.id,
+            marksAwarded,
+            maxMarks,
+        )});
     }
 </script>
 

@@ -6,3 +6,4 @@
 </script>
 
 <Infobox label="Explanation" content={text} collapsible={true} />
+
