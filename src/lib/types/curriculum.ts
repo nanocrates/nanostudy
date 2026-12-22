@@ -1,4 +1,11 @@
-import { fetchCourseById, fetchLessonsByCourseId, fetchLessonsByCourseIdAndTopicId, fetchCourseTopicsByCourseId, fetchCourses, fetchCourseTopicByCourseIdAndTopicId } from '#lib/api/curriculum.remote';
+import {
+    fetchCourseById,
+    fetchLessonsByCourseId,
+    fetchLessonsByCourseIdAndTopicId,
+    fetchCourseTopicsByCourseId,
+    fetchCourses,
+    fetchCourseTopicByCourseIdAndTopicId,
+} from "#lib/api/curriculum.remote";
 
 export class Course {
     constructor(
@@ -35,11 +42,16 @@ export class CourseTopic {
     ) {}
 
     async lessons() {
-        return await fetchLessonsByCourseIdAndTopicId({ topicId: this.topicId, courseId: this.courseId });
+        return await fetchLessonsByCourseIdAndTopicId({
+            topicId: this.topicId,
+            courseId: this.courseId,
+        });
     }
 
     static async load(topicId: string, courseId: string) {
-        return await fetchCourseTopicByCourseIdAndTopicId({ topicId, courseId });
+        return await fetchCourseTopicByCourseIdAndTopicId({
+            topicId,
+            courseId,
+        });
     }
 }
-

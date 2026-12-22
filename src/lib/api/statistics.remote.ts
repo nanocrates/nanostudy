@@ -1,17 +1,20 @@
-import { UserStatistics } from "#lib/user/statistics.ts"
-import { query } from "$app/server"
-import { db } from '#lib/server/db';
-import { sql, type SQL } from 'drizzle-orm';
-import * as v from 'valibot';
+import { UserStatistics } from "#lib/user/statistics.ts";
+import { query } from "$app/server";
+import { db } from "#lib/server/db";
+import { sql, type SQL } from "drizzle-orm";
+import * as v from "valibot";
 import { test_logs, test_question_logs } from "#lib/server/db/schema.ts";
 import { getUser, requireLogin } from "#lib/server/auth.ts";
-import { Question, QuestionAttempt } from "#lib/types/question";
+import { QuestionAttempt } from "#lib/types/question";
 import { TestAttempt } from "#lib/types/question/answer.ts";
+import { readQuestionAttemptRow } from "#lib/server/db/query.ts";
+import { recordQuestionReview } from "#lib/server/schedule/record.ts";
 
 export type StatisticsFilter = {
     startDate?: string | null;
     endDate?: string | null;
     evaluation?: string | null;
+    hour?: number | null; // e.g. 00 for 00:00-01:00, 23 for 23:00-00:00, etc. second bound is exclusive
 };
 
 const filterSchema = v.object({
@@ -20,20 +23,45 @@ const filterSchema = v.object({
     evaluation: v.optional(v.nullable(v.string())),
 });
 
-function buildConditions(userId: number, table: typeof test_logs | typeof test_question_logs, filter: StatisticsFilter): SQL {
+function buildConditions(
+    userId: number,
+    table: typeof test_logs | typeof test_question_logs,
+    filter: StatisticsFilter,
+): SQL {
     const conditions: SQL[] = [sql`${table.user_id} = ${userId}`];
 
     if (filter.startDate) {
-        conditions.push(sql`(${table.date} AT TIME ZONE 'UTC')::date >= ${filter.startDate}::date`);
+        conditions.push(
+            sql`(${table.date} AT TIME ZONE 'UTC')::date >= ${filter.startDate}::date`,
+        );
     }
+
     if (filter.endDate) {
-        conditions.push(sql`(${table.date} AT TIME ZONE 'UTC')::date <= ${filter.endDate}::date`);
+        conditions.push(
+            sql`(${table.date} AT TIME ZONE 'UTC')::date <= ${filter.endDate}::date`,
+        );
     }
+
+    if (filter.hour) {
+        const nextHour = (filter.hour + 1) % 24;
+        conditions.push(
+            sql`(${table.date} AT TIME ZONE 'UTC')::time >= ${filter.hour}:00:00`,
+        );
+        conditions.push(
+            sql`(${table.date} AT TIME ZONE 'UTC')::time < ${nextHour}:00:00`,
+        );
+    }
+    console.log("filter", filter);
+
     if (table === test_question_logs) {
         if (filter.evaluation === "correct") {
-            conditions.push(sql`${test_question_logs.marks} = ${test_question_logs.max_marks}`);
+            conditions.push(
+                sql`${test_question_logs.marks} = ${test_question_logs.max_marks}`,
+            );
         } else if (filter.evaluation === "incorrect") {
-            conditions.push(sql`${test_question_logs.marks} <> ${test_question_logs.max_marks}`);
+            conditions.push(
+                sql`${test_question_logs.marks} <> ${test_question_logs.max_marks}`,
+            );
         }
     }
 
@@ -48,42 +76,55 @@ export const fetchStatistics = query(
         const qWhere = buildConditions(user.id, test_question_logs, filter);
         const tWhere = buildConditions(user.id, test_logs, filter);
 
-        stats.questionsAnswered = (await db.execute<{ count: number }>(sql`
+        stats.questionsAnswered = (
+            await db.execute<{ count: number }>(sql`
             SELECT COUNT(*)::int AS count
             FROM ${test_question_logs}
             WHERE ${qWhere}
-        `))[0].count;
+        `)
+        )[0].count;
 
-        stats.questionsCorrect = (await db.execute<{ count: number }>(sql`
+        stats.questionsCorrect = (
+            await db.execute<{ count: number }>(sql`
             SELECT COUNT(*)::int AS count
             FROM ${test_question_logs}
             WHERE ${qWhere} AND ${test_question_logs.marks} = ${test_question_logs.max_marks}
-        `))[0].count;
+        `)
+        )[0].count;
 
-        stats.questionsIncorrect = (await db.execute<{ count: number }>(sql`
+        stats.questionsIncorrect = (
+            await db.execute<{ count: number }>(sql`
             SELECT COUNT(*)::int AS count
             FROM ${test_question_logs}
             WHERE ${qWhere} AND ${test_question_logs.marks} <> ${test_question_logs.max_marks}
-        `))[0].count;
+        `)
+        )[0].count;
 
-        const maxMarks = (await db.execute<{ sum: number }>(sql`
+        const maxMarks = (
+            await db.execute<{ sum: number }>(sql`
             SELECT COALESCE(SUM(${test_question_logs.max_marks}), 0)::int AS sum
             FROM ${test_question_logs}
             WHERE ${qWhere}
-        `))[0].sum;
+        `)
+        )[0].sum;
 
-        const awardedMarks = (await db.execute<{ sum: number }>(sql`
+        const awardedMarks = (
+            await db.execute<{ sum: number }>(sql`
             SELECT COALESCE(SUM(${test_question_logs.marks}), 0)::int AS sum
             FROM ${test_question_logs}
             WHERE ${qWhere}
-        `))[0].sum;
+        `)
+        )[0].sum;
 
         stats.marksAnswered = maxMarks;
         stats.marksAwarded = awardedMarks;
         stats.marksLost = maxMarks - awardedMarks;
-        stats.percentageCorrect = maxMarks > 0 ? (awardedMarks / maxMarks) * 100 : 0;
+        stats.percentageCorrect =
+            maxMarks > 0 ? (awardedMarks / maxMarks) * 100 : 0;
 
-        stats.currentStreak = (await db.execute<{ streak: number }>(sql`
+        stats.currentStreak =
+            (
+                await db.execute<{ streak: number }>(sql`
             SELECT COUNT(*)::int AS streak
             FROM generate_series(0, 3650) AS days_ago
             WHERE EXISTS (
@@ -102,9 +143,12 @@ export const fetchStatistics = query(
                     AND (date AT TIME ZONE 'UTC')::date = (NOW() AT TIME ZONE 'UTC')::date - missing_day
                 )
             ), 3651)
-        `))[0]?.streak ?? 0;
+        `)
+            )[0]?.streak ?? 0;
 
-        stats.longestStreak = (await db.execute<{ streak: number }>(sql`
+        stats.longestStreak =
+            (
+                await db.execute<{ streak: number }>(sql`
             SELECT COALESCE(MAX(days_in_a_row), 0)::int AS streak
             FROM (
                 SELECT COUNT(*) AS days_in_a_row
@@ -117,7 +161,8 @@ export const fetchStatistics = query(
                 ) grouped_days
                 GROUP BY group_id
             ) streak_counts
-        `))[0]?.streak ?? 0;
+        `)
+            )[0]?.streak ?? 0;
 
         const startDateExpr = filter.startDate
             ? sql`${filter.startDate}::date`
@@ -126,8 +171,12 @@ export const fetchStatistics = query(
             ? sql`${filter.endDate}::date`
             : sql`(SELECT MAX((date AT TIME ZONE 'UTC')::date) FROM ${test_question_logs} WHERE ${qWhere})`;
 
-        stats.dailyMarks = await db.execute<{ date: string; value: number }>(sql`
-            SELECT d::date::text AS date, COALESCE(SUM(${test_question_logs.marks}), 0)::int AS value
+        stats.dailyMarks = await db.execute<{
+            date: string;
+            value: number;
+        }>(sql`
+            SELECT d::date::text AS date,
+            COALESCE(SUM(${test_question_logs.marks}), 0)::int AS value
             FROM generate_series(${startDateExpr}, ${endDateExpr}, '1 day'::interval) AS d
             LEFT JOIN ${test_question_logs}
             ON ${qWhere} AND (${test_question_logs.date} AT TIME ZONE 'UTC')::date = d::date
@@ -135,7 +184,26 @@ export const fetchStatistics = query(
             ORDER BY d
         `);
 
-        stats.hourlyMarks = await db.execute<{ label: string; value: number }>(sql`
+        stats.dailyAccuracy = await db.execute<{
+            date: string;
+            value: number | null;
+        }>(sql`
+            SELECT d::date::text AS date,
+            CASE
+                WHEN COALESCE(SUM(${test_question_logs.max_marks}), 0) = 0 THEN NULL
+                ELSE ROUND((SUM(${test_question_logs.marks})::numeric / SUM(${test_question_logs.max_marks})::numeric) * 100, 1)::float
+            END AS value
+            FROM generate_series(${startDateExpr}, ${endDateExpr}, '1 day'::interval) AS d
+            LEFT JOIN ${test_question_logs}
+            ON ${qWhere} AND (${test_question_logs.date} AT TIME ZONE 'UTC')::date = d::date
+            GROUP BY d
+            ORDER BY d
+        `);
+
+        stats.hourlyMarks = await db.execute<{
+            label: string;
+            value: number;
+        }>(sql`
             SELECT LPAD(h::text, 2, '0') || ':00-' || LPAD(((h + 1) % 24)::text, 2, '0') || ':00' AS label,
             COALESCE(SUM(${test_question_logs.marks}), 0)::int AS value
             FROM generate_series(0, 23) AS h
@@ -146,7 +214,10 @@ export const fetchStatistics = query(
             ORDER BY h
         `);
 
-        stats.hourlyAccuracy = await db.execute<{ label: string; value: number | null }>(sql`
+        stats.hourlyAccuracy = await db.execute<{
+            label: string;
+            value: number | null;
+        }>(sql`
             SELECT LPAD(h::text, 2, '0') || ':00-' || LPAD(((h + 1) % 24)::text, 2, '0') || ':00' AS label,
             CASE
             WHEN COALESCE(SUM(${test_question_logs.max_marks}), 0) = 0 THEN NULL
@@ -161,49 +232,25 @@ export const fetchStatistics = query(
         `);
 
         return stats;
-    }
+    },
 );
 
-export const fetchUserStatistics = query(
-    async (): Promise<UserStatistics> => {
-        const user = requireLogin();
+export const fetchUserStatistics = query(async (): Promise<UserStatistics> => {
+    const user = requireLogin();
 
-        const firstDate = (await db.execute<{ first_day: string | null }>(sql`
+    const firstDate =
+        (
+            await db.execute<{ first_day: string | null }>(sql`
             SELECT MIN((date AT TIME ZONE 'UTC')::date)::text AS first_day
             FROM ${test_question_logs}
             WHERE user_id = ${user.id}
-        `))[0]?.first_day ?? null;
+        `)
+        )[0]?.first_day ?? null;
 
-        const lastDate = new Date().toISOString().split('T')[0];
+    const lastDate = new Date().toISOString().split("T")[0];
 
-        return fetchStatistics({ startDate: firstDate, endDate: lastDate });
-    }
-);
-
-// USE RECURSION MORON IT IS NOT HARD
-export const parseJsonQuestionAttempt = query(
-    v.object({
-        questionAttempt: v.string(),
-    }),
-    async ({ questionAttempt }: { questionAttempt: string }): Promise<QuestionAttempt> => {
-        const parsed = JSON.parse(questionAttempt);
-        const question = await Question.load(parsed.question_id);
-        if (!question) {
-            throw new Error("Question not found");
-        }
-        const attempt = new QuestionAttempt(
-            question,
-            parsed.marksAwarded,
-            parsed.studentAnswer,
-        );
-        if (parsed.steps && parsed.steps.length > 0) {
-            attempt.steps = await Promise.all(parsed.steps.map(async (step: any) => {
-                return await parseJsonQuestionAttempt({ questionAttempt: JSON.stringify(step) });
-            }));
-        }
-        return attempt;
-    }
-);
+    return fetchStatistics({ startDate: firstDate, endDate: lastDate });
+});
 
 export const fetchQuestionHistory = query(
     filterSchema,
@@ -211,7 +258,7 @@ export const fetchQuestionHistory = query(
         const user = requireLogin();
         const where = buildConditions(user.id, test_question_logs, filter);
 
-        const data = await db.execute<{
+        const rows = await db.execute<{
             question_id: string;
             marks: number;
             max_marks: number;
@@ -225,21 +272,8 @@ export const fetchQuestionHistory = query(
             LIMIT 50
         `);
 
-        return Promise.all(data.map(async (d) => {
-            let steps: QuestionAttempt[] | undefined = undefined;
-            if (d.steps && d.steps.length > 0) {
-                steps = await Promise.all(d.steps.map(async (step: any) => {
-                    return await parseJsonQuestionAttempt({ questionAttempt: JSON.stringify(step) });
-                }));
-            }
-            return new QuestionAttempt(
-                await Question.load(d.question_id),
-                d.marks,
-                d.answer_attempt,
-                steps,
-            );
-        }));
-    }
+        return await Promise.all(rows.map(readQuestionAttemptRow));
+    },
 );
 
 export const logTestQuestion = query(
@@ -249,6 +283,8 @@ export const logTestQuestion = query(
     async ({ attempt }: { attempt: QuestionAttempt }) => {
         const user = getUser();
         if (!user) return;
+
+        await recordQuestionReview(user.id, attempt);
 
         let steps = attempt.steps?.map((step: QuestionAttempt) => ({
             question_id: step.question.id,
@@ -278,7 +314,7 @@ export const logTestQuestion = query(
                 ${steps ? sql`${JSON.stringify(steps)}::jsonb` : null}
             )
         `);
-    }
+    },
 );
 
 // TODO TOMORROW: TEST LOG TYPES AND THINGS.
@@ -307,5 +343,5 @@ export const logTest = query(
                 ${attempt.maxMarks}
             )
         `);
-    }
+    },
 );

@@ -1,7 +1,7 @@
 import { Course } from "#lib/types/curriculum";
 
 export async function load() {
-    return { 
+    return {
         courses: await Course.all(),
     };
 }

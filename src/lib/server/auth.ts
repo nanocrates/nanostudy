@@ -18,7 +18,7 @@ export function getUser(): User | null {
 
 export function requireLogin(): User {
     const user = getUser();
-    if (!user) redirect(303, '/login');
+    if (!user) redirect(303, "/login");
     return user;
 }
 
@@ -27,27 +27,34 @@ export async function hashPassword(password: string): Promise<string> {
     return await hash(password, SALT_DEPTH);
 }
 
-export async function matchPassword(attempt: string, correct: string): Promise<boolean> {
+export async function matchPassword(
+    attempt: string,
+    correct: string,
+): Promise<boolean> {
     return await compare(attempt, correct);
 }
 
-export async function fetchUserFromSession(sessionToken: string): Promise<User | null> {
-        const currentTime = Date.now();
-        const [data] = await db.execute<typeof users.$inferSelect>(sql`
+export async function fetchUserFromSession(
+    sessionToken: string,
+): Promise<User | null> {
+    const currentTime = Date.now();
+    const [data] = await db.execute<typeof users.$inferSelect>(sql`
                 SELECT *
                 FROM ${users}, ${user_sessions}
                 WHERE ${users.id} = ${user_sessions.user_id} AND ${user_sessions.token} = ${sessionToken} AND ${user_sessions.expiration} > ${currentTime}
         `);
-        if (!data) return null;
-        return new User(data.id, data.username, data.password_hash, data.admin);
+    if (!data) return null;
+    return new User(data.id, data.username, data.password_hash, data.admin);
 }
 
-export async function fetchUserFromUsername(username: string): Promise<User | null> {
+export async function fetchUserFromUsername(
+    username: string,
+): Promise<User | null> {
     const [data] = await db.execute<typeof users.$inferSelect>(sql`
                 SELECT *
                 FROM ${users}
                 WHERE ${users.username} = ${username}
-    `)
+    `);
     if (!data) {
         return null;
     }
@@ -55,7 +62,7 @@ export async function fetchUserFromUsername(username: string): Promise<User | nu
 }
 
 export async function insertUser(user: User) {
-    const [data] = await db.execute<Pick<typeof users.$inferSelect, 'id'>>(sql`
+    const [data] = await db.execute<Pick<typeof users.$inferSelect, "id">>(sql`
 	        INSERT INTO ${users}
                 (${sql.raw(users.username.name)}, ${sql.raw(users.password_hash.name)})
                 VALUES (${user.username}, ${user.passwordHash})
@@ -63,7 +70,6 @@ export async function insertUser(user: User) {
     `);
 
     return data.id;
-
 }
 
 export async function insertLoginSession(user: User): Promise<string> {
@@ -76,4 +82,3 @@ export async function insertLoginSession(user: User): Promise<string> {
     `);
     return token;
 }
-

@@ -5,11 +5,7 @@ export class MultimathsQuestion extends Question<Answer> {
     readonly type: string = "multimaths";
     public steps: Question[];
 
-    constructor(
-        id: string,
-        prompt: string,
-        steps: Question<Answer>[],
-    ) {
+    constructor(id: string, prompt: string, steps: Question<Answer>[]) {
         if (steps.length === 0) {
             throw new Error("MultimathsQuestion must have at least one step.");
         }
@@ -22,5 +18,4 @@ export class MultimathsQuestion extends Question<Answer> {
     static async load(id: string): Promise<MultimathsQuestion | null> {
         return await fetchMultimathsQuestionById({ questionId: id });
     }
-
 }

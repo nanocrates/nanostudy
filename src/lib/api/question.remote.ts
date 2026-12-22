@@ -1,21 +1,34 @@
-import { query } from '$app/server';
-import { db } from '#lib/server/db';
-import { basic_questions, multistep_questions, multistep_question_parts, maths_questions, cloze_questions } from '#lib/server/db/schema';
-import { BasicQuestion, Question, MultistepQuestion, MathsQuestion } from '#lib/types/question';
-import { sql } from 'drizzle-orm';
-import * as v from 'valibot';
-import { error } from '@sveltejs/kit';
-import { BasicAnswer } from '#lib/types/question';
-import { MathsQuestionTemplate } from '#lib/generator';
-import { fetchMultimathsQuestionByIdHandle } from '#lib/server/db/query';
-import { ClozeAnswer, ClozeQuestion } from '#lib/types/question/cloze';
+import { query } from "$app/server";
+import { db } from "#lib/server/db";
+import {
+    basic_questions,
+    multistep_questions,
+    multistep_question_parts,
+    maths_questions,
+    cloze_questions,
+} from "#lib/server/db/schema";
+import {
+    BasicQuestion,
+    Question,
+    MultistepQuestion,
+    MathsQuestion,
+} from "#lib/types/question";
+import { sql } from "drizzle-orm";
+import * as v from "valibot";
+import { error } from "@sveltejs/kit";
+import { BasicAnswer } from "#lib/types/question";
+import { MathsQuestionTemplate } from "#lib/generator";
+import { fetchMultimathsQuestionByIdHandle } from "#lib/server/db/query";
+import { ClozeAnswer, ClozeQuestion } from "#lib/types/question/cloze";
 
 export const fetchBasicQuestionById = query(
     v.object({
         questionId: v.string(),
     }),
     async ({ questionId }): Promise<BasicQuestion | null> => {
-        const basicQuestionData = await db.execute<typeof basic_questions.$inferSelect>(sql`
+        const basicQuestionData = await db.execute<
+            typeof basic_questions.$inferSelect
+        >(sql`
             SELECT *
             FROM ${basic_questions}
             WHERE ${basic_questions.id} = ${questionId}
@@ -31,7 +44,7 @@ export const fetchBasicQuestionById = query(
             bq.marks,
             new BasicAnswer(bq.answers, bq.hint, bq.explanation),
         );
-    }
+    },
 );
 
 export const fetchClozeQuestionById = query(
@@ -39,7 +52,9 @@ export const fetchClozeQuestionById = query(
         questionId: v.string(),
     }),
     async ({ questionId }): Promise<ClozeQuestion | null> => {
-        const clozeQuestionData = await db.execute<typeof cloze_questions.$inferSelect>(sql`
+        const clozeQuestionData = await db.execute<
+            typeof cloze_questions.$inferSelect
+        >(sql`
             SELECT *
             FROM ${cloze_questions}
             WHERE ${cloze_questions.id} = ${questionId}
@@ -54,7 +69,7 @@ export const fetchClozeQuestionById = query(
             bq.prompt,
             new ClozeAnswer(bq.answers, bq.hint, bq.explanation),
         );
-    }
+    },
 );
 
 export const fetchMultistepQuestionById = query(
@@ -62,7 +77,9 @@ export const fetchMultistepQuestionById = query(
         questionId: v.string(),
     }),
     async ({ questionId }): Promise<MultistepQuestion | null> => {
-        const multiStepData = await db.execute<typeof multistep_questions.$inferSelect>(sql`
+        const multiStepData = await db.execute<
+            typeof multistep_questions.$inferSelect
+        >(sql`
             SELECT *
             FROM ${multistep_questions}
             WHERE ${multistep_questions.id} = ${questionId}
@@ -72,7 +89,9 @@ export const fetchMultistepQuestionById = query(
             return null;
         }
 
-        const partsData = await db.execute<typeof multistep_question_parts.$inferSelect>(sql`
+        const partsData = await db.execute<
+            typeof multistep_question_parts.$inferSelect
+        >(sql`
             SELECT *
             FROM ${multistep_question_parts}
             WHERE ${multistep_question_parts.multistep_id} = ${questionId}
@@ -80,13 +99,16 @@ export const fetchMultistepQuestionById = query(
         `);
 
         const stepQuestions = await Promise.all(
-            partsData.map((part: typeof multistep_question_parts.$inferSelect) => Question.load(part.part_question_id))
+            partsData.map(
+                (part: typeof multistep_question_parts.$inferSelect) =>
+                    Question.load(part.part_question_id),
+            ),
         );
 
         const steps = stepQuestions.filter((q): q is Question => q !== null);
 
         return new MultistepQuestion(ms.id, ms.prompt, steps);
-    }
+    },
 );
 
 export const fetchMathsQuestionTemplateById = query(
@@ -94,7 +116,9 @@ export const fetchMathsQuestionTemplateById = query(
         questionId: v.string(),
     }),
     async ({ questionId }): Promise<MathsQuestionTemplate | null> => {
-        const [data] = await db.execute<typeof maths_questions.$inferSelect>(sql`
+        const [data] = await db.execute<
+            typeof maths_questions.$inferSelect
+        >(sql`
             SELECT *
             FROM ${maths_questions}
             WHERE ${maths_questions.id} = ${questionId}
@@ -116,7 +140,7 @@ export const fetchMathsQuestionTemplateById = query(
             data.marking_type || "cas",
         );
         return question;
-    }
+    },
 );
 
 export const fetchMathsQuestionById = query(
@@ -129,18 +153,22 @@ export const fetchMathsQuestionById = query(
             return null;
         }
         return template.generate();
-    }
+    },
 );
 
 export const fetchMultimathsQuestionById = query(
     v.object({
         questionId: v.string(),
-        generatedVariables: v.optional(v.array(v.object({
-            name: v.string(),
-            value: v.string(),
-        }))),
+        generatedVariables: v.optional(
+            v.array(
+                v.object({
+                    name: v.string(),
+                    value: v.string(),
+                }),
+            ),
+        ),
     }),
-    fetchMultimathsQuestionByIdHandle
+    fetchMultimathsQuestionByIdHandle,
 );
 
 export const getQuestion = query(
@@ -150,9 +178,10 @@ export const getQuestion = query(
     async ({ questionId }): Promise<Question> => {
         const question = await Question.load(questionId);
 
-        if (!question) { throw error(404, 'Question not found'); }
+        if (!question) {
+            throw error(404, "Question not found");
+        }
 
         return question;
-    }
+    },
 );
-

@@ -11,7 +11,8 @@
         thickness = 14,
         size = 250,
         showLegend = false,
-        formatTooltip = (s: ColouredSegment) => `${s.label}: ${s.value}`
+        formatTooltip = (s: ColouredSegment) => `${s.label}: ${s.value}`,
+        onSelect = (segment: ColouredSegment) => () => {}
     }: {
         segments: ColouredSegment[];
         title?: string;
@@ -21,6 +22,7 @@
         size?: number;
         showLegend?: boolean;
         formatTooltip?: (segment: ColouredSegment) => string;
+        onSelect?: (segment: ColouredSegment) => void;
     } = $props();
 
     const tooltip = createTooltip();
@@ -48,7 +50,7 @@
     <div class="doughnut" style="width: {size}px; height: {size}px;" role="img">
         <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r={chart.r} fill="none" stroke="#f3f4f6" stroke-width={thickness} />
-            {#each chart.arcs as arc}
+            {#each chart.arcs as arc, i}
                 <circle
                     cx="50"
                     cy="50"
@@ -59,7 +61,10 @@
                     stroke-dasharray="{arc.length} {chart.circumference - arc.length}"
                     stroke-dashoffset={arc.offset}
                     onmouseenter={(e) => tooltip.show(e, formatTooltip(arc))}
-                    role="presentation"
+                    onclick={() => onSelect?.(segments[i])}
+                    role={onSelect ? 'button' : 'presentation'}
+                    tabindex={onSelect ? 0 : undefined}
+                    onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect?.(segments[i])}
                 />
             {/each}
         </svg>

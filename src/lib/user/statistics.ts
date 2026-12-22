@@ -10,6 +10,7 @@ export class UserStatistics {
     marksLost: number;
     marksAnswered: number;
     dailyMarks: { date: string; value: number }[];
+    dailyAccuracy: { date: string; value: number }[];
     hourlyMarks: { label: string; value: number }[];
     hourlyAccuracy: { label: string; value: number }[];
     percentageCorrect: number;

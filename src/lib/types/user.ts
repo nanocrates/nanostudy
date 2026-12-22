@@ -12,4 +12,3 @@ export class User {
         return await findUserBySession(sessionToken);
     }
 }
-

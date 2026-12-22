@@ -7,20 +7,23 @@
     let {
         days,
         title,
-        scale = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
+        color = '#216e39',
+        max,
         formatTooltip = (d: DayEntry) => `${d.date}: ${d.value}`,
-        onSelect
+        onSelect = () => {}
     }: {
         days: DayEntry[];
         title?: string;
-        scale?: string[];
+        color?: string;
+        max?: number;
         formatTooltip?: (day: DayEntry) => string;
+        onSelect?: (day: DayEntry) => void;
     } = $props();
 
-    const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     const tooltip = createTooltip();
-    const chart = $derived(buildCalendarWeeks(days, scale));
+    const chart = $derived(buildCalendarWeeks(days, max));
 </script>
 
 <ChartFrame {title} tooltip={tooltip.current} onmouseleave={tooltip.hide}>
@@ -39,16 +42,27 @@
             {#each chart.weeks as week}
                 <div class="week">
                     {#each week as cell}
-                        <div
-                            class="cell"
-                            class:clickable={!!onSelect}
-                            style="background: {cell.colour};"
-                            onmouseenter={(e) => tooltip.show(e, formatTooltip(cell))}
-                            onclick={() => onSelect?.(cell)}
-                            role={onSelect ? 'button' : 'presentation'}
-                            tabindex={onSelect ? 0 : undefined}
-                            onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect?.(cell)}
-                        ></div>
+                        {#if cell}
+                            <div
+                                class="cell"
+                                class:clickable={!!onSelect}
+                                onmouseenter={(e) => tooltip.show(e, formatTooltip(cell))}
+                                onclick={() => onSelect?.(cell)}
+                                role={onSelect ? 'button' : 'presentation'}
+                                tabindex={onSelect ? 0 : undefined}
+                                onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect?.(cell)}
+                            >
+                                {#if cell.value > 0}
+                                    <span
+                                        class="fill"
+                                        style:background-color={color || '#216e39'}
+                                        style:opacity={cell.colour}
+                                    ></span>
+                                {/if}
+                            </div>
+                        {:else}
+                            <div class="spacer"></div>
+                        {/if}
                     {/each}
                 </div>
             {/each}
@@ -95,14 +109,28 @@
         flex-direction: column;
         gap: 4px;
     }
+    .spacer {
+        width: 14px;
+        height: 14px;
+    }
     .cell {
+        position: relative;
+        overflow: hidden;
         width: 14px;
         height: 14px;
         border-radius: 3px;
+        background-color: #ebedf0;
         outline: 1px solid rgba(27, 31, 35, 0.06);
         outline-offset: -1px;
+    }
+    .fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
     }
     .cell:hover {
         outline: 1px solid rgba(27, 31, 35, 0.35);
     }
 </style>
+

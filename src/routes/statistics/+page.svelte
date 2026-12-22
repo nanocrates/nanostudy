@@ -7,11 +7,21 @@
     import HeatmapChart from "#lib/components/statistic/HeatmapChart.svelte";
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
 
+    interface Filters {
+        date?: string;
+        evaluation?: 'correct' | 'incorrect' | '';
+        hour?: number;
+    }
+
     let { data } = $props();
     let { stats, allStats, filteredAttempts } = $derived(data);
-    let filters = $state({ ...data.filters });
+    let filters = $state<Filters>({
+        date: data.filters?.date ?? null,
+        evaluation: (data.filters?.evaluation as Filters['evaluation']) ?? null,
+        hour: data.filters?.hour ?? null,
+    });
 
-    function applyFilters() {
+    function applyFilters(focusQuestions = false) {
         const params = new URLSearchParams();
         if (filters.date) {
             params.set('date', filters.date);
@@ -19,16 +29,27 @@
         if (filters.evaluation) {
             params.set('evaluation', filters.evaluation);
         }
-        const query = params.toString();
+        if (filters.hour) {
+            params.set('hour', filters.hour.toString());
+        }
+        let query = params.toString();
+        if (focusQuestions) {
+            query += '#questions';
+        }
         goto(query ? `/statistics?${query}` : '/statistics', {
             replace: true,
             refreshAll: true,
         });
     }
 
-    function openDay(day: string) {
+    function filterDay(day: string) {
         filters.date = day;
         applyFilters();
+    }
+
+    function filterEvaluation(evaluation: 'correct' | 'incorrect' | '') {
+        filters.evaluation = evaluation;
+        applyFilters(true);
     }
 </script>
 
@@ -46,7 +67,7 @@
     <div class="filter">
         <label for="evaluation-filter">Grading result:</label>
         <select id="evaluation-filter" bind:value={filters.evaluation} onchange={applyFilters}>
-            <option value="">All</option>
+            <option value="">Correct or incorrect</option>
             <option value="correct">Correct</option>
             <option value="incorrect">Incorrect</option>
         </select>
@@ -58,32 +79,34 @@
 <StatNumber
     size={100}
     value={stats.currentStreak}
-    label="Day streak"
+    label="Day Streak"
 />
 
 <StatNumber
     width={150}
     height={100}
     value={stats.percentageCorrect.toFixed(2) + '%'}
-    label="Overall accuracy"
+    label="Overall Accuracy"
 />
 
 <h2>{filters.date ? `Questions answered on ${filters.date}` : 'Your question answers'}</h2>
 
 <DoughnutChart
     segments={[
-        { label: 'Perfectly answered questions', value: stats.questionsCorrect, colour: '#22c55e' },
-        { label: 'Questions answered with mistakes', value: stats.questionsIncorrect, colour: '#ef4444' }
+        { label: 'Perfectly answered questions', value: stats.questionsCorrect, colour: 'var(--nano-bg-positive-color)' },
+        { label: 'Questions answered with mistakes', value: stats.questionsIncorrect, colour: 'var(--nano-bg-negative-color)' }
     ]}
     totalLabel="Questions attempted"
+    onSelect={(segment) => filterEvaluation(segment.label.includes('mistakes') ? 'incorrect' : 'correct')}
 />
 
 <DoughnutChart
     segments={[
-        { label: 'Marks awarded (correct)', value: stats.marksAwarded, colour: '#22c55e' },
-        { label: 'Marks lost (incorrect)', value: stats.marksLost, colour: '#ef4444' }
+        { label: 'Marks awarded (correct)', value: stats.marksAwarded, colour: 'var(--nano-bg-positive-color)' },
+        { label: 'Marks lost (incorrect)', value: stats.marksLost, colour: 'var(--nano-bg-negative-color)' }
     ]}
     totalLabel="Marks attempted ({stats.percentageCorrect.toFixed(2)}% accuracy)"
+    onSelect={(segment) => filterEvaluation(segment.label.includes('incorrect') ? 'incorrect' : 'correct')}
 />
 
 <h2>Daily activity</h2>
@@ -92,7 +115,7 @@
     title="Study heatmap (marks gained per day)"
     days={allStats.dailyMarks}
     formatTooltip={(d) => `${d.date}: ${d.value} marks`}
-    onSelect={(d) => openDay(d.date)}
+    onSelect={(d) => filterDay(d.date)}
 />
 
 <BarChart
@@ -108,7 +131,10 @@
     formatLineTooltip={(p) => `${p.label}: ${p.value}% accuracy`}
 />
 
-<h3>Questions answered</h3>
+<h2 id="questions">
+    Questions answered
+    {#if filters.evaluation} {filters.evaluation}ly {/if}
+</h2>
 
 {#each filteredAttempts as attempt}
     <AnswerFeedback answerAttempt={attempt} />
@@ -131,3 +157,4 @@
         font-size: 1.25rem;
     }
 </style>
+

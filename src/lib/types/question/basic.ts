@@ -25,7 +25,7 @@ export class BasicAnswer extends Answer {
         public basicHint: string | null,
         public basicExplanation: string | null,
     ) {
-        super()
+        super();
     }
 
     public display(): string {
@@ -45,4 +45,3 @@ export class BasicAnswer extends Answer {
         return this.validAnswers.includes(trimmedStudentAnswer) ? maxMarks : 0;
     }
 }
-

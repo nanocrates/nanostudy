@@ -33,17 +33,17 @@ export class MathsAnswer extends Answer {
         public mathsExplanation: string | null,
         public markingType: string,
     ) {
-        super()
+        super();
     }
 
     public display(): string {
         let displayAnswer = this.validAnswers[0];
         if (this.markingType === "approx") {
             displayAnswer = round(evaluate(displayAnswer), 2)
-            .toString().replace(/\.0+$/, '') // remove trailing zeros;
+                .toString()
+                .replace(/\.0+$/, ""); // remove trailing zeros;
         }
-        displayAnswer = displayAnswer
-            .replace("*", "\\times");
+        displayAnswer = displayAnswer.replace("*", "\\times");
         return "$" + displayAnswer + "$";
     }
 
@@ -56,7 +56,9 @@ export class MathsAnswer extends Answer {
     }
 
     public awardMarks(studentAnswer: string, maxMarks: number): number {
-        studentAnswer = studentAnswer.slice(1, -1); // remove $ signs
+        if (studentAnswer.startsWith("$") && studentAnswer.endsWith("$")) {
+            studentAnswer = studentAnswer.slice(1, -1); // remove $ signs
+        }
         if (this.markingType == "cas") {
             return this.isCorrectCas(studentAnswer) ? maxMarks : 0;
         } else if (this.markingType == "identity") {
@@ -67,15 +69,22 @@ export class MathsAnswer extends Answer {
         throw new Error(`Unknown marking type: ${this.markingType}`);
     }
 
-    public isCorrectCas(studentAnswer: string, requireForm: boolean = true): boolean {
+    public isCorrectCas(
+        studentAnswer: string,
+        requireForm: boolean = true,
+    ): boolean {
         const studentExpr = parseTex(studentAnswer);
         if (studentExpr == undefined || studentExpr == null) {
-            console.log("Failed to parse student answer, their raw latex answer was", studentAnswer);
+            console.log(
+                "Failed to parse student answer, their raw latex answer was",
+                studentAnswer,
+            );
         }
         for (const validAnswer of this.validAnswers) {
             let validExpr = parseTex(validAnswer);
             if (!requireForm) {
-                const identityResult = studentExpr.isIdenticallyEqual(validExpr);
+                const identityResult =
+                    studentExpr.isIdenticallyEqual(validExpr);
                 if (identityResult) return true;
             } else {
                 const formResult = studentExpr.isSame(validExpr);
@@ -95,7 +104,7 @@ export class MathsAnswer extends Answer {
         } catch (e) {
             return false; // they didn't even type a number, so it's definitely wrong
         }
-        const decimalPart = studentStr.split('.')[1];
+        const decimalPart = studentStr.split(".")[1];
         const precision = decimalPart ? decimalPart.length : 0;
 
         for (let exactAnswer of this.validAnswers) {
@@ -107,4 +116,3 @@ export class MathsAnswer extends Answer {
         return false;
     }
 }
-

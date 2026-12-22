@@ -1,12 +1,12 @@
-import { config } from 'dotenv';
-import { defineConfig } from 'drizzle-kit';
+import { config } from "dotenv";
+import { defineConfig } from "drizzle-kit";
 
-config({ path: '.env' });
+config({ path: ".env" });
 
 export default defineConfig({
-    schema: './src/lib/server/db/schema.ts',
-    out: './out/supabase/migrations',
-    dialect: 'postgresql',
+    schema: "./src/lib/server/db/schema.ts",
+    out: "./out/supabase/migrations",
+    dialect: "postgresql",
     dbCredentials: {
         url: process.env.DATABASE_URL!,
     },

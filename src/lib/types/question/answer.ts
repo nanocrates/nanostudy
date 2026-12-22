@@ -21,7 +21,7 @@ export class QuestionAttempt {
             marks: this.marksAwarded,
             max_marks: this.question.marks,
             studentAnswer: this.studentAnswer,
-            steps: this.steps?.map(step => step.serialise()),
+            steps: this.steps?.map((step) => step.serialise()),
         };
     }
 }
@@ -33,4 +33,3 @@ export class TestAttempt {
         public maxMarks: number,
     ) {}
 }
-

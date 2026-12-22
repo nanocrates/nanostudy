@@ -5,11 +5,7 @@ export class MultistepQuestion extends Question {
     readonly type: string = "multistep";
     public steps: Question[];
 
-    constructor(
-        id: string,
-        prompt: string,
-        steps: Question[],
-    ) {
+    constructor(id: string, prompt: string, steps: Question[]) {
         if (steps.length === 0) {
             throw new Error("MultistepQuestion must have at least one step.");
         }

@@ -1,26 +1,34 @@
-import { query } from '$app/server';
-import { db } from '#lib/server/db';
-import { lessons, topic_lessons, courses, course_topics, lesson_questions, basic_questions } from '#lib/server/db/schema';
-import { Course, CourseTopic } from '#lib/types/curriculum';
-import { Lesson } from '#lib/types/lesson';
-import { sql } from 'drizzle-orm';
-import * as v from 'valibot';
+import { query } from "$app/server";
+import { db } from "#lib/server/db";
+import {
+    lessons,
+    topic_lessons,
+    courses,
+    course_topics,
+    lesson_questions,
+    basic_questions,
+} from "#lib/server/db/schema";
+import { Course, CourseTopic } from "#lib/types/curriculum";
+import { Lesson } from "#lib/types/lesson";
+import { sql } from "drizzle-orm";
+import * as v from "valibot";
 
-export const fetchCourses = query(
-    async (): Promise<Course[]> => {
-        const data = await db.execute<typeof courses.$inferSelect>(sql`
+export const fetchCourses = query(async (): Promise<Course[]> => {
+    const data = await db.execute<typeof courses.$inferSelect>(sql`
                                 SELECT *
                                 FROM ${courses}
                                 `);
-        return data.map((row) => new Course(
-            row.id,
-            row.title,
-            row.level,
-            row.exam_board,
-            row.grade_scale,
-        ));
-    }
-)
+    return data.map(
+        (row) =>
+            new Course(
+                row.id,
+                row.title,
+                row.level,
+                row.exam_board,
+                row.grade_scale,
+            ),
+    );
+});
 
 export const fetchCourseById = query(
     v.object({
@@ -40,8 +48,8 @@ export const fetchCourseById = query(
             row.exam_board,
             row.grade_scale,
         );
-    }
-)
+    },
+);
 
 export const fetchCourseTopicsByCourseId = query(
     v.object({
@@ -54,14 +62,17 @@ export const fetchCourseTopicsByCourseId = query(
                                 WHERE ${course_topics.course_id} = ${courseId}
                                 ORDER BY ${course_topics.index} ASC
                                 `);
-        return data.map((row) => new CourseTopic(
-            row.topic_id,
-            row.course_id,
-            row.title,
-            row.index,
-        ));
-    }
-)
+        return data.map(
+            (row) =>
+                new CourseTopic(
+                    row.topic_id,
+                    row.course_id,
+                    row.title,
+                    row.index,
+                ),
+        );
+    },
+);
 
 export const fetchCourseTopicByCourseIdAndTopicId = query(
     v.object({
@@ -83,8 +94,8 @@ export const fetchCourseTopicByCourseIdAndTopicId = query(
             row.title,
             row.index,
         );
-    }
-)
+    },
+);
 
 export const fetchLessonsByCourseId = query(
     v.object({
@@ -100,8 +111,8 @@ export const fetchLessonsByCourseId = query(
                                 `);
 
         return await Promise.all(data.map(parseLessonData));
-    }
-)
+    },
+);
 
 export const fetchLessonsByCourseIdAndTopicId = query(
     v.object({
@@ -119,14 +130,11 @@ export const fetchLessonsByCourseIdAndTopicId = query(
                                 `);
 
         return await Promise.all(data.map(parseLessonData));
-    }
+    },
 );
 
-const parseLessonData = async (lessonData: typeof lessons.$inferSelect): Promise<Lesson> => {
-    return new Lesson(
-        lessonData.id,
-        lessonData.title,
-        lessonData.read_content,
-    );
+const parseLessonData = async (
+    lessonData: typeof lessons.$inferSelect,
+): Promise<Lesson> => {
+    return new Lesson(lessonData.id, lessonData.title, lessonData.read_content);
 };
-

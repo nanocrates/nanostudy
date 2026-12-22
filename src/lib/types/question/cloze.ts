@@ -5,11 +5,7 @@ import { Answer } from "#lib/types/question/answer";
 export class ClozeQuestion extends Question {
     readonly type: string = "cloze";
 
-    constructor(
-        id: string,
-        prompt: string,
-        answer: ClozeAnswer,
-    ) {
+    constructor(id: string, prompt: string, answer: ClozeAnswer) {
         let marks = answer.answerBoxes.length;
         super(id, prompt, marks, answer);
     }
@@ -25,7 +21,7 @@ export class ClozeAnswer extends Answer {
         public clozeHint: string | null,
         public clozeExplanation: string | null,
     ) {
-        super()
+        super();
     }
 
     public display(): string {
@@ -33,7 +29,9 @@ export class ClozeAnswer extends Answer {
         for (let validAnswer of this.answerBoxes) {
             displayedAnswer += validAnswer[0] + "; ";
         }
-        displayedAnswer = displayedAnswer.endsWith("; ") ? displayedAnswer.slice(0, -2) : displayedAnswer;
+        displayedAnswer = displayedAnswer.endsWith("; ")
+            ? displayedAnswer.slice(0, -2)
+            : displayedAnswer;
         return displayedAnswer;
     }
 
@@ -47,7 +45,7 @@ export class ClozeAnswer extends Answer {
 
     public awardMarks(studentAnswer: string, maxMarks: number): number {
         let marks = maxMarks;
-        let studentAnswers = studentAnswer.split("; ")
+        let studentAnswers = studentAnswer.split("; ");
         for (let i = 0; i < this.answerBoxes.length; i++) {
             if (!this.answerBoxes[i].includes(studentAnswers[i])) {
                 marks--;
@@ -56,4 +54,3 @@ export class ClozeAnswer extends Answer {
         return marks;
     }
 }
-

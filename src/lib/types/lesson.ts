@@ -1,4 +1,8 @@
-import { fetchLessonById, fetchLessonPrerequisitesByLessonId, fetchQuestionsByLessonId } from "#lib/api/lesson.remote";
+import {
+    fetchLessonById,
+    fetchLessonPrerequisitesByLessonId,
+    fetchQuestionsByLessonId,
+} from "#lib/api/lesson.remote";
 import type { Question } from "#lib/types/question";
 
 export class Lesson {
@@ -28,4 +32,3 @@ export class Lesson {
         return await fetchQuestionsByLessonId({ lessonId: this.id });
     }
 }
-

@@ -5,4 +5,3 @@ export { ClozeQuestion, ClozeAnswer } from "./cloze";
 export { MultistepQuestion } from "./multistep";
 export { MathsQuestion } from "./maths";
 export { MultimathsQuestion } from "./multimaths";
-

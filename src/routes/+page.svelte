@@ -30,7 +30,9 @@ import { hasLaunched } from "#lib/data/countdown.ts"
 
                 <div class="tryit-widget-slot">
                     <h3>Try a practice question</h3>
-                    <TestWorkspace questionIds={["example-bidmas"]} hideMetadata=true />
+                    <div class="tryit-widget-subheadline">
+                        <TestWorkspace questionIds={["example-bidmas"]} hideMetadata=true />
+                    </div>
                 </div>
             </div>
         </section>
@@ -77,7 +79,7 @@ import { hasLaunched } from "#lib/data/countdown.ts"
     <footer class="footer">
         <div class="container">
             <p class="footer-text">
-                © 2026 Nanostudy • Built for students, by a student. Curated and <a href="https://github.com/dylanopen/Nanostudy">coded in the open</a> by <a href="https://dylancode.dev" target="_blank" rel="noopener">Dylan Rogers</a>.
+                © 2026 Nanostudy • Built for students, by a student. Curated and <a href="https://github.com/nanocrates/nanostudy" target="_blank" rel="noopener">coded in the open</a> by <a href="https://dylancode.dev" target="_blank" rel="noopener">Dylan Rogers</a>.
             </p>
         </div>
     </footer>

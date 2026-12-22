@@ -20,7 +20,7 @@
     {:else}
         <div class="status-title incorrect">Not quite right</div>
         <Infobox label="Your answer" content={answerAttempt.studentAnswer} />
-        <Infobox label="Correct answer" content={correctAnswer} color="var(--nano-fg-negative-color)" />
+        <Infobox label="Correct answer" color="var(--nano-fg-negative-color)"><AnswerDisplay text={answerAttempt.question?.answer?.display()} /></Infobox>
     {/if}
 
     <!-- Ideally, we'd show the explanation, as it's more useful for reviewing answers. If there's no explanation though, we fall back to the hint! -->

@@ -6,6 +6,8 @@ export function hasLaunched(): boolean {
 
 export function getTimeUntilLaunch(): string {
     let msUntilDate = Date.now() - TIMER_END_TIME;
-    let durationUntilDate = Temporal.Duration.from({ milliseconds: msUntilDate });
+    let durationUntilDate = Temporal.Duration.from({
+        milliseconds: msUntilDate,
+    });
     return durationUntilDate.toString();
 }

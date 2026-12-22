@@ -40,6 +40,14 @@
         logTestQuestionAnswer(currentAnswerAttempt);
     }
 
+    function handleKeydown(event) {
+        if (!currentAnswerAttempt) return;
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            advanceQuestion();
+        }
+    }
+
     async function advanceQuestion() {
         currentAnswerAttempt = null;
         currentQuestion = null;

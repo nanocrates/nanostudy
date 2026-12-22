@@ -1,27 +1,30 @@
-import tailwindcss from '@tailwindcss/vite';
-import adapter from '@sveltejs/adapter-bun';
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import tailwindcss from "@tailwindcss/vite";
+import adapter from "@sveltejs/adapter-bun";
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
 
 export default defineConfig({
     plugins: [
         tailwindcss(),
         sveltekit({
             compilerOptions: {
-                runes: ({ filename }) => filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
+                runes: ({ filename }) =>
+                    filename.split(/[/\\]/).includes("node_modules")
+                        ? undefined
+                        : true,
                 experimental: {
-                    async: true
-                }
+                    async: true,
+                },
             },
 
             experimental: {
-                remoteFunctions: true
+                remoteFunctions: true,
             },
 
-            adapter: adapter()
-        })
+            adapter: adapter(),
+        }),
     ],
     ssr: {
-        noExternal: ['katex']
-    }
+        noExternal: ["katex"],
+    },
 });

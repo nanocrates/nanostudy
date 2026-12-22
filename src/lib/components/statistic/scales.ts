@@ -1,6 +1,19 @@
-import type { DayEntry, HeatCell } from './types';
+import type { DayEntry, HeatCell } from "./types";
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+];
 
 export function niceTicks(max: number, steps = 2): number[] {
     const safeMax = Math.max(max, 1);
@@ -11,38 +24,59 @@ export function niceTicks(max: number, steps = 2): number[] {
     return ticks;
 }
 
-export function colourForValue(value: number, max: number, scale: string[]): string {
-    if (value <= 0 || max <= 0) return scale[0];
-    const index = Math.ceil((value / max) * (scale.length - 1));
-    return scale[Math.min(index, scale.length - 1)];
+export function opacityForValue(value: number, max: number): string {
+    if (value <= 0 || max <= 0) return "0";
+    const ratio = Math.sqrt(Math.min(value / max, 1));
+    return (0.25 + ratio * 0.75).toFixed(2);
 }
 
-export function buildCalendarWeeks(days: DayEntry[], scale: string[]) {
-    if (!days.length) return { weeks: [] as HeatCell[][], months: [] as string[] };
+export function buildCalendarWeeks(days: DayEntry[], fixedMax?: number) {
+    if (!days.length)
+        return { weeks: [] as (HeatCell | null)[][], months: [] as string[] };
 
     const map = new Map(days.map((d) => [d.date, d.value]));
     const sorted = days.map((d) => d.date).sort();
-    const max = Math.max(...days.map((d) => d.value), 1);
+    const max = fixedMax ?? Math.max(...days.map((d) => d.value), 1);
 
-    const start = new Date(`${sorted[0]}T00:00:00Z`);
-    start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+    const firstDate = new Date(`${sorted[0]}T00:00:00Z`);
+    const start = new Date(firstDate);
+    const firstMondayOffset = (start.getUTCDay() + 6) % 7;
+    start.setUTCDate(start.getUTCDate() - firstMondayOffset);
 
     const end = new Date(`${sorted[sorted.length - 1]}T00:00:00Z`);
     const now = new Date();
-    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const today = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
     const last = end < today ? end : today;
 
-    const weeks: HeatCell[][] = [];
+    const weeks: (HeatCell | null)[][] = [];
     const months: string[] = [];
 
     for (let d = new Date(start); d <= last; d.setUTCDate(d.getUTCDate() + 1)) {
-        if (d.getUTCDay() === 0) {
+        const mondayDay = (d.getUTCDay() + 6) % 7; // Mon = 0, Sun = 6
+
+        if (mondayDay === 0) {
             weeks.push([]);
-            months.push(weeks.length === 1 || d.getUTCDate() <= 7 ? MONTHS[d.getUTCMonth()] : '');
+            months.push(
+                weeks.length === 1 || d.getUTCDate() <= 7
+                    ? MONTHS[d.getUTCMonth()]
+                    : "",
+            );
         }
+
+        if (d < firstDate) {
+            weeks[weeks.length - 1].push(null);
+            continue;
+        }
+
         const date = d.toISOString().slice(0, 10);
         const value = map.get(date) ?? 0;
-        weeks[weeks.length - 1].push({ date, value, colour: colourForValue(value, max, scale) });
+        weeks[weeks.length - 1].push({
+            date,
+            value,
+            colour: opacityForValue(value, max),
+        });
     }
 
     return { weeks, months };

@@ -1,8 +1,15 @@
 import { form, getRequestEvent, query } from "$app/server";
 import { redirect } from "@sveltejs/kit";
-import * as v from 'valibot';
+import * as v from "valibot";
 import { User } from "#lib/types/user";
-import { fetchUserFromSession, fetchUserFromUsername, hashPassword, insertLoginSession, insertUser, matchPassword } from "#lib/server/auth.ts";
+import {
+    fetchUserFromSession,
+    fetchUserFromUsername,
+    hashPassword,
+    insertLoginSession,
+    insertUser,
+    matchPassword,
+} from "#lib/server/auth.ts";
 
 export const findUserBySession = query(
     v.object({
@@ -10,7 +17,7 @@ export const findUserBySession = query(
     }),
     async ({ token }): Promise<User> => {
         return await fetchUserFromSession(token);
-    }
+    },
 );
 
 export const createLoginSession = form(
@@ -38,6 +45,5 @@ export const createLoginSession = form(
         cookies.set("session_token", token, { path: "/" });
 
         redirect(303, "/home");
-    }
+    },
 );
-
