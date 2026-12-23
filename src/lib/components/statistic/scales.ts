@@ -1,3 +1,4 @@
+import { getNow } from "#lib/common/clock.ts";
 import type { DayEntry, HeatCell } from "./types";
 
 const MONTHS = [
@@ -44,7 +45,7 @@ export function buildCalendarWeeks(days: DayEntry[], fixedMax?: number) {
     start.setUTCDate(start.getUTCDate() - firstMondayOffset);
 
     const end = new Date(`${sorted[sorted.length - 1]}T00:00:00Z`);
-    const now = new Date();
+    const now = getNow();
     const today = new Date(
         Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
     );

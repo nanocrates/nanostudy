@@ -1,15 +1,16 @@
-import { QuestionAttempt } from "#lib/types/question/index";
+import { QuestionAttempt } from "#lib/types/question";
 import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { review_schedule } from "../db/schema";
 import { DefaultScheduler, Rating, type DefaultSchedulerCard } from "ts-fsrs";
 import { col } from "../db/query";
+import { getNow } from "#lib/common/clock";
 
 /** The scheduler instance used to calculate FSRS information and the next review date for a question. */
 const scheduler = await DefaultScheduler({
     desiredRetention: 0.85,
-    learningSteps: [],
-    relearningSteps: [],
+    learningSteps: ["1m"],
+    relearningSteps: ["1m"],
     maximumInterval: 90,
     enableFuzz: true,
 });
@@ -55,10 +56,14 @@ export const recordQuestionReview = async (
     const { card: newCard } = scheduler.review({
         card: currentCard,
         grade,
-        now: new Date(),
+        now: getNow(),
     });
 
-    const scheduledDays = Math.round(newCard.scheduledDays);
+    if (grade === Rating.Again) {
+        // If the user fails the question, schedule it for review almost instantly (10ms).
+        newCard.dueAt = new Date(getNow().getTime() + 10);
+    }
+
 
     await db.execute(sql`
         INSERT INTO ${review_schedule} (
@@ -78,12 +83,12 @@ export const recordQuestionReview = async (
         ) VALUES (
             ${userId},
             ${attempt.question.id},
-            ${newCard.dueAt},
-            ${newCard.lastReviewAt},
+            ${newCard.dueAt.toISOString()},
+            ${newCard.lastReviewAt?.toISOString()},
             ${newCard.stability},
             ${newCard.stabilityFast},
             ${newCard.difficulty},
-            ${scheduledDays},
+            ${newCard.scheduledDays},
             ${newCard.learningStep},
             ${newCard.reps},
             ${newCard.lapses},
@@ -92,12 +97,12 @@ export const recordQuestionReview = async (
         )
         ON CONFLICT (${col(review_schedule.user_id)}, ${col(review_schedule.question_id)})
         DO UPDATE SET
-            ${col(review_schedule.due)} = ${newCard.dueAt},
-            ${col(review_schedule.last_review_at)} = ${newCard.lastReviewAt},
+            ${col(review_schedule.due)} = ${newCard.dueAt.toISOString()},
+            ${col(review_schedule.last_review_at)} = ${newCard.lastReviewAt?.toISOString()},
             ${col(review_schedule.stability)} = ${newCard.stability},
             ${col(review_schedule.stability_fast)} = ${newCard.stabilityFast},
             ${col(review_schedule.difficulty)} = ${newCard.difficulty},
-            ${col(review_schedule.scheduled_days)} = ${scheduledDays},
+            ${col(review_schedule.scheduled_days)} = ${newCard.scheduledDays},
             ${col(review_schedule.learning_step)} = ${newCard.learningStep},
             ${col(review_schedule.reps)} = ${newCard.reps},
             ${col(review_schedule.lapses)} = ${newCard.lapses},

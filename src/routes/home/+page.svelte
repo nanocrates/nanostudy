@@ -2,5 +2,7 @@
     let { data } = $props();
 </script>
 
-Hello, {data.user.username}!
+<p>Hello, {data.user.username}!</p>
+
+<a href="/review">Review Forgotten Topics</a>
 

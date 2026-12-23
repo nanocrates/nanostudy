@@ -1,7 +1,6 @@
 import {
     bigint,
     boolean,
-    date,
     foreignKey,
     integer,
     jsonb,

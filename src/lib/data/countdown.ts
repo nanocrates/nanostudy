@@ -1,11 +1,13 @@
-const TIMER_END_TIME = 1798977600000;
+import { getNow } from "#lib/common/clock";
+
+const TIMER_END_TIME = new Date(1798977600000);
 
 export function hasLaunched(): boolean {
-    return Date.now() >= TIMER_END_TIME;
+    return getNow() >= TIMER_END_TIME;
 }
 
 export function getTimeUntilLaunch(): string {
-    let msUntilDate = Date.now() - TIMER_END_TIME;
+    let msUntilDate = getNow().getTime() - TIMER_END_TIME.getTime();
     let durationUntilDate = Temporal.Duration.from({
         milliseconds: msUntilDate,
     });

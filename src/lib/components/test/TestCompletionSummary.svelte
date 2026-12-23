@@ -29,7 +29,9 @@
 
     <div class="actions">
         <a href="/home" class="btn">Return to home</a>
-        <a href="/lesson/{lesson.id}" class="btn">Return to lesson</a>
+        {#if lesson}
+            <a href="/lesson/{lesson.id}" class="btn">Return to lesson</a>
+        {/if}
     </div>
 </div>
 

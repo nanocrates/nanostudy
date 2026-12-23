@@ -3,8 +3,9 @@ import { compare, hash } from "bcrypt";
 import { user_sessions, users } from "./db/schema";
 import { db } from "./db";
 import { redirect } from "@sveltejs/kit";
-import { User } from "#lib/types/user.ts";
+import { User } from "#lib/types/user";
 import { sql } from "drizzle-orm";
+import { getNow } from "#lib/common/clock";
 
 const SALT_DEPTH: number = 11;
 const SESSION_TIME_TO_LIVE: number = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -37,7 +38,7 @@ export async function matchPassword(
 export async function fetchUserFromSession(
     sessionToken: string,
 ): Promise<User | null> {
-    const currentTime = Date.now();
+    const currentTime = getNow().getTime();
     const [data] = await db.execute<typeof users.$inferSelect>(sql`
                 SELECT *
                 FROM ${users}, ${user_sessions}
@@ -74,7 +75,7 @@ export async function insertUser(user: User) {
 
 export async function insertLoginSession(user: User): Promise<string> {
     const token = crypto.randomUUID();
-    const expiration = Date.now() + SESSION_TIME_TO_LIVE;
+    const expiration = getNow().getTime() + SESSION_TIME_TO_LIVE;
     await db.execute(sql`
                 INSERT INTO ${user_sessions}
                 (${sql.raw(user_sessions.user_id.name)}, ${sql.raw(user_sessions.token.name)}, ${sql.raw(user_sessions.expiration.name)})

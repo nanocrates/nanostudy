@@ -9,6 +9,7 @@ import { QuestionAttempt } from "#lib/types/question";
 import { TestAttempt } from "#lib/types/question/answer.ts";
 import { readQuestionAttemptRow } from "#lib/server/db/query.ts";
 import { recordQuestionReview } from "#lib/server/schedule/record.ts";
+import { getNow } from "#lib/common/clock.ts";
 
 export type StatisticsFilter = {
     startDate?: string | null;
@@ -247,7 +248,7 @@ export const fetchUserStatistics = query(async (): Promise<UserStatistics> => {
         `)
         )[0]?.first_day ?? null;
 
-    const lastDate = new Date().toISOString().split("T")[0];
+    const lastDate = getNow().toISOString().split("T")[0];
 
     return fetchStatistics({ startDate: firstDate, endDate: lastDate });
 });

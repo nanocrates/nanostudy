@@ -1,9 +1,8 @@
 import type { ScheduleStatus, State } from "ts-fsrs";
-import { Question } from "./question";
 
 export class QuestionSchedule {
     constructor(
-        public question: Question,
+        public questionId: string,
         public due: Date | null,
         public lastReviewAt: Date | null,
         public stability: number | null,

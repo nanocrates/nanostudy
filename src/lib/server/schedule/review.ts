@@ -1,15 +1,15 @@
-import { Question } from "#lib/types/question/index.ts";
 import { QuestionSchedule, StudySchedule } from "#lib/types/schedule.ts";
 import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { review_schedule } from "../db/schema";
 import type { ScheduleStatus, State } from "ts-fsrs";
+import { getNow } from "#lib/common/clock.ts";
 
 const readReviewScheduleRow = async (
     data: typeof review_schedule.$inferSelect,
 ): Promise<QuestionSchedule> => {
     return new QuestionSchedule(
-        await Question.load(data.question_id),
+        data.question_id,
         new Date(data.due),
         data.last_review_at ? new Date(data.last_review_at) : null,
         data.stability,
@@ -28,11 +28,13 @@ export const getDueQuestions = async (
     userId: number,
 ): Promise<StudySchedule> => {
     const cutoff = getEndOfStudyDay();
+    console.log(cutoff.toISOString());
     const data = await db.execute<typeof review_schedule.$inferSelect>(sql`
         SELECT *
         FROM ${review_schedule}
         WHERE ${review_schedule.user_id} = ${userId}
-            AND ${review_schedule.due} <= ${cutoff}
+            AND ${review_schedule.due} <= ${cutoff.toISOString()}
+        ORDER BY ${review_schedule.due} ASC
     `);
     const dueQuestions = await Promise.all(data.map(readReviewScheduleRow));
     return new StudySchedule(dueQuestions);
@@ -47,7 +49,7 @@ export const getDueQuestions = async (
  * @returns The Date for the end of the current study day (next 4am).
  */
 const getEndOfStudyDay = (): Date => {
-    const cutoff = new Date();
+    const cutoff = getNow();
     if (cutoff.getHours() >= 4) {
         cutoff.setDate(cutoff.getDate() + 1);
     }
