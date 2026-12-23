@@ -80,7 +80,6 @@ h2 {
 
 h3 {
     font-size: clamp(1.25rem, 2.0vw, 1.75rem);
-    padding-bottom: 1rem;
     letter-spacing: -0.02em;
 }
 

@@ -64,7 +64,6 @@ export const recordQuestionReview = async (
         newCard.dueAt = new Date(getNow().getTime() + 10);
     }
 
-
     await db.execute(sql`
         INSERT INTO ${review_schedule} (
             ${col(review_schedule.user_id)},

@@ -1,8 +1,44 @@
 <script lang="ts">
     let { data } = $props();
+
+    import { Course } from "#lib/types/curriculum";
+    import { addUserCourse } from "#lib/api/auth.remote.ts";
+    import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
+    
+    const allCourses = await Course.all();
+
+    const reviewQuestionIds = data.reviewSchedule.questions.map((q) => q.questionId);
+
+    async function addCourse(courseId: string) {
+        document.getElementById("course-selector").value = "";
+        await addUserCourse({ courseId });
+    }
 </script>
 
-<p>Hello, {data.user.username}!</p>
+<h2>Hello, {data.user.username}!</h2>
 
-<a href="/review">Review Forgotten Topics</a>
+Welcome to your Nanostudy dashboard. Here, you can review your progress, continue lessons, and revisit questions that need more practice.
+
+<br/>
+
+<h3>Review forgotten topics</h3>
+
+{#if reviewQuestionIds.length === 0}
+    <p class="no-review">You have no questions to review at this time. Check back later!</p>
+{:else}
+    <TestWorkspace questionIds={reviewQuestionIds} />
+{/if}
+
+<h3>Your courses</h3>
+
+{#each data.user.courses as course}
+<CourseCard {course} />
+{/each}
+
+<select id="course-selector">
+    <option value="" selected>Add a course</option>
+    {#each allCourses as course}
+        <option value={course.id} on:click={() => addCourse(course.id)}>{course.title}</option>
+    {/each}
+</select>
 

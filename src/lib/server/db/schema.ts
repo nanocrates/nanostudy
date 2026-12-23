@@ -247,3 +247,4 @@ export const review_schedule = pgTable(
     },
     (table) => [primaryKey({ columns: [table.user_id, table.question_id] })],
 ).enableRLS();
+

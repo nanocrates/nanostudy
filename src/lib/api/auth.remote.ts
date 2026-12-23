@@ -9,7 +9,12 @@ import {
     insertLoginSession,
     insertUser,
     matchPassword,
+    requireLogin,
 } from "#lib/server/auth.ts";
+import { db } from "../server/db";
+import { sql } from "drizzle-orm";
+import { user_courses } from "#lib/server/db/schema.ts";
+import { col } from "#lib/server/db/query.ts";
 
 export const findUserBySession = query(
     v.object({
@@ -45,5 +50,18 @@ export const createLoginSession = form(
         cookies.set("session_token", token, { path: "/" });
 
         redirect(303, "/home");
+    },
+);
+
+export const addUserCourse = query(
+    v.object({
+        courseId: v.string(),
+    }),
+    async ({ courseId }): Promise<void> => {
+        const user = requireLogin();
+        await db.execute(sql`
+            INSERT INTO ${user_courses} (${col(user_courses.user_id)}, ${col(user_courses.course_id)})
+            VALUES (${user.id}, ${courseId})
+        `);
     },
 );

@@ -11,4 +11,3 @@ export const getNow = () => {
     if (!dev || dayOffset === 0) return new Date();
     return new Date(Date.now() + dayOffset * MS_PER_DAY);
 };
-
