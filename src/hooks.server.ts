@@ -1,4 +1,3 @@
-import { findUserBySession } from "#lib/api/auth.remote.ts";
 import type { Handle } from "@sveltejs/kit/hooks";
 import {fetchUserFromSession} from "#lib/server/auth/session.ts";
 
