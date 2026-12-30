@@ -6,8 +6,8 @@ import { redirect } from "@sveltejs/kit";
 import { User } from "#lib/types/user";
 import { sql } from "drizzle-orm";
 import { getNow } from "#lib/common/clock";
-import { Course } from "#lib/types/curriculum.ts";
-import { fetchCoursesByUserId } from "#lib/api/curriculum.remote.ts";
+import { Course } from "#lib/types/curriculum";
+import { col } from "./db/query";
 
 const SALT_DEPTH: number = 11;
 const SESSION_TIME_TO_LIVE: number = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -58,18 +58,18 @@ export async function fetchUserFromUsername(
         FROM ${users}
         WHERE ${users.username} = ${username}
     `);
-    const courses = await fetchCoursesByUserId(data.id);
     if (!data) {
         return null;
     }
+    const courses = await fetchCoursesByUserId(data.id);
     return new User(data.id, data.username, data.password_hash, data.admin, courses);
 }
 
-export async function insertUser(user: User) {
+export async function insertUser(user: User, passwordHash: string): Promise<number> {
     const [data] = await db.execute<Pick<typeof users.$inferSelect, "id">>(sql`
 	    INSERT INTO ${users}
         (${sql.raw(users.username.name)}, ${sql.raw(users.password_hash.name)})
-        VALUES (${user.username}, ${user.passwordHash})
+        VALUES (${user.username}, ${passwordHash})
         RETURNING ${sql.raw(users.id.name)} as id
     `);
 
@@ -91,10 +91,10 @@ export async function fetchCoursesByUserId(
     userId: number,
 ): Promise<Course[]> {
     const data = await db.execute<typeof courses.$inferSelect>(sql`
-        SELECT c.*
-        FROM ${courses} c
-        JOIN ${user_courses} uc ON ${courses.id} = ${user_courses.course_id}
-        WHERE uc.user_id = ${userId}
+        SELECT ${courses}.*
+        FROM ${courses}
+        JOIN ${user_courses} ON ${courses.id} = ${user_courses.course_id}
+        WHERE ${col(user_courses.user_id)} = ${userId}
     `);
     console.log(data);
     return data.map((row) => new Course(
