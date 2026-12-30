@@ -156,12 +156,10 @@ export function evaluateDerivedVariable(
 export function generateVariableValue(variable: ConstrainedVariable): string {
   const { min } = variable,
     { max } = variable,
-    step = variable.step || 1;
+    step = variable.step ?? 1;
 
   let generatedValue: number;
-  if (!variable.exclude) {
-    variable.exclude = [];
-  }
+  variable.exclude ??= [];
   for (let attempt = 0; attempt < 30; attempt += 1) {
     const range = Math.floor((max - min) / step),
       randomStep = Math.floor(Math.random() * (range + 1));

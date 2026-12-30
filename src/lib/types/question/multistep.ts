@@ -16,7 +16,7 @@ export class MultistepQuestion extends Question {
     this.steps = steps;
   }
 
-  public static override async load(id: string): Promise<MultistepQuestion | null> {
+  public static override load(id: string): MultistepQuestion | null {
     return fetchMultistepQuestionById({ questionId: id });
   }
 }

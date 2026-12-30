@@ -8,10 +8,10 @@ import { hashPassword, matchPassword } from "#lib/server/auth/password.ts";
 import { insertUser } from "#lib/server/auth/register.ts";
 import { fetchUserFromSession, insertLoginSession } from "#lib/server/auth/session.ts";
 import { requireLogin } from "#lib/server/auth/token.ts";
+import type { Course } from "#lib/server/curriculum/course.ts";
 import { col } from "#lib/server/db/query.ts";
 import { user_courses, users } from "#lib/server/db/schema.ts";
 import { fetchCoursesByUserId } from "#lib/server/user/courses.ts";
-import type { Course } from "#lib/types/curriculum.ts";
 import { User } from "#lib/types/user";
 
 import { db } from "../server/db";

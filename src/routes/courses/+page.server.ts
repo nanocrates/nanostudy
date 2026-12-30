@@ -1,4 +1,4 @@
-import { Course } from "#lib/types/curriculum";
+import { Course } from "#lib/server/curriculum/course.ts";
 
 export async function load(): Promise<{ courses: Course[] }> {
   return {

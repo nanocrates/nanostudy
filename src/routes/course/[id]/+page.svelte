@@ -11,5 +11,5 @@
 
 {#each data.topics as topic}
   <br />
-  <TopicView {topic} lessons={await topic.lessons()} />
+  <TopicView {topic} lessons={await topic.lessons} />
 {/each}

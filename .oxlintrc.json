@@ -57,6 +57,7 @@
     "eslint/max-lines": "off",
     "eslint/sort-keys": "off",
     "eslint/no-warning-comments": "off",
-    "unicorn/no-null": "off"
+    "unicorn/no-null": "off",
+    "typescript/promise-function-async": "off"
   }
 }

@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 
-import { Course } from "#lib/types/curriculum.ts";
+import { Course } from "#lib/server/curriculum/course.ts";
 
 import type { PageServerLoad } from "./$types";
 
@@ -14,7 +14,12 @@ export const load: PageServerLoad = async ({ params }) => {
     );
   }
 
-  const topics = await course.topics();
+  const topicMeta = await course.topics();
+  const topics = topicMeta.map((topic) => ({
+    // oxlint-disable-next-line typescript/no-misused-spread
+    ...topic,
+    lessons: topic.lessons(),
+  }));
 
   return {
     course,

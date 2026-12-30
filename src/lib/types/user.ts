@@ -1,7 +1,6 @@
 import { findUserBySession } from "#lib/api/auth.remote";
 import { getUserCourses } from "#lib/api/auth.remote.ts";
-
-import type { Course } from "./curriculum";
+import type { Course } from "#lib/server/curriculum/course.ts";
 
 export class User {
   public constructor(
@@ -10,7 +9,7 @@ export class User {
     public admin = false,
   ) {}
 
-  public static async loadSession(sessionToken: string): Promise<User> {
+  public static loadSession(sessionToken: string): User {
     return findUserBySession({ token: sessionToken });
   }
 

@@ -17,7 +17,7 @@ export class MathsQuestion extends Question<MathsAnswer> {
     super(id, prompt, marks, answer);
   }
 
-  public static override async load(id: string): Promise<MathsQuestion | null> {
+  public static override load(id: string): MathsQuestion | null {
     return fetchMathsQuestionById({ questionId: id });
   }
 }

@@ -20,11 +20,11 @@ export class Lesson {
     return new Lesson(lessonData.id, lessonData.title, lessonData.readContent);
   }
 
-  public async prerequisites(): Promise<Lesson[]> {
+  public prerequisites(): Lesson[] {
     return fetchLessonPrerequisitesByLessonId({ lessonId: this.id });
   }
 
-  public async questions(): Promise<Question[]> {
+  public questions(): Question[] {
     return fetchQuestionsByLessonId({ lessonId: this.id });
   }
 }

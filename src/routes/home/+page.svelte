@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { getCourses } from "#lib/api/curriculum/course.remote.ts";
+
   let { data } = $props();
 
   import { addUserCourse } from "#lib/api/auth.remote.ts";
-  import { Course } from "#lib/types/curriculum";
 
   import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
   import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
 
-  const allCourses = await Course.all(),
-    reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
+  const allCourses = getCourses();
+  const reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
 
   async function addCourse(courseId: string) {
     const courseSelector = document.querySelector("#course-selector");

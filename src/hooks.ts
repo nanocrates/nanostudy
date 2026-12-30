@@ -1,7 +1,6 @@
 import type { Transport } from "@sveltejs/kit/hooks";
 
 import { MathsQuestionTemplate } from "#lib/generator";
-import { Course, CourseTopic } from "#lib/types/curriculum";
 import { Lesson } from "#lib/types/lesson";
 import {
   Answer,
@@ -27,8 +26,6 @@ const models: Record<string, any> = {
   BasicQuestion,
   ClozeAnswer,
   ClozeQuestion,
-  Course,
-  CourseTopic,
   Lesson,
   MathsAnswer,
   MathsQuestion,
@@ -51,5 +48,12 @@ export const transport: Transport = {
       return Cls ? Object.assign(Object.create(Cls.prototype), data) : data;
     },
     encode: (v: any) => v?.constructor?.name in models && [v.constructor.name, { ...v }],
+  },
+  PlainModel: {
+    encode: (v: unknown) =>
+      typeof v === "object" && v !== null && v.constructor !== Object && !Array.isArray(v)
+        ? { ...v }
+        : false,
+    decode: (data: Record<string, unknown>) => data,
   },
 };

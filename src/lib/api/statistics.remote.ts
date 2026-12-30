@@ -216,14 +216,14 @@ export const fetchStatistics = query(
 );
 
 export const fetchUserStatistics = query(async (): Promise<UserStatistics> => {
+  const user = requireLogin();
   const awaitedResult8 = await db.execute<{ first_day: string | null }>(sql`
             SELECT MIN((date AT TIME ZONE 'UTC')::date)::text AS first_day
             FROM ${test_question_logs}
             WHERE user_id = ${user.id}
         `);
-  const user = requireLogin(),
-    firstDate = awaitedResult8[0]?.first_day ?? undefined,
-    [lastDate] = getNow().toISOString().split("T");
+  const firstDate = awaitedResult8[0]?.first_day ?? undefined;
+  const [lastDate] = getNow().toISOString().split("T");
 
   return fetchStatistics({ endDate: lastDate, startDate: firstDate });
 });
@@ -240,12 +240,12 @@ export const fetchQuestionHistory = query(
         answer_attempt: any;
         steps: any;
       }>(sql`
-            SELECT ${test_question_logs.question_id}, ${test_question_logs.marks}, ${test_question_logs.max_marks}, ${test_question_logs.answer_attempt}, ${test_question_logs.steps}
-            FROM ${test_question_logs}
-            WHERE ${where}
-            ORDER BY ${test_question_logs.date} DESC
-            LIMIT 50
-        `);
+          SELECT ${test_question_logs.question_id}, ${test_question_logs.marks}, ${test_question_logs.max_marks}, ${test_question_logs.answer_attempt}, ${test_question_logs.steps}
+          FROM ${test_question_logs}
+          WHERE ${where}
+          ORDER BY ${test_question_logs.date} DESC
+              LIMIT 50
+      `);
 
     return Promise.all(rows.map(readQuestionAttemptRow));
   },
@@ -272,16 +272,16 @@ export const logTestQuestion = query(
     steps ??= undefined;
 
     await db.execute(sql`
-            INSERT INTO ${test_question_logs}
-            (
-                ${sql.raw(test_question_logs.user_id.name)},
-                ${sql.raw(test_question_logs.question_id.name)},
-                ${sql.raw(test_question_logs.marks.name)},
-                ${sql.raw(test_question_logs.max_marks.name)},
-                ${sql.raw(test_question_logs.answer_attempt.name)},
-                ${sql.raw(test_question_logs.steps.name)}
-            )
-            VALUES
+        INSERT INTO ${test_question_logs}
+        (
+            ${sql.raw(test_question_logs.user_id.name)},
+            ${sql.raw(test_question_logs.question_id.name)},
+            ${sql.raw(test_question_logs.marks.name)},
+            ${sql.raw(test_question_logs.max_marks.name)},
+            ${sql.raw(test_question_logs.answer_attempt.name)},
+            ${sql.raw(test_question_logs.steps.name)}
+        )
+        VALUES
             (
                 ${user.id},
                 ${attempt.question.id},
@@ -290,7 +290,7 @@ export const logTestQuestion = query(
                 ${attempt.studentAnswer ?? undefined},
                 ${steps ? sql`${JSON.stringify(steps)}::jsonb` : undefined}
             )
-        `);
+    `);
   },
 );
 
@@ -307,20 +307,20 @@ export const logTest = query(
     }
 
     await db.execute(sql`
-            INSERT INTO ${test_logs}
-            (
-                ${sql.raw(test_logs.user_id.name)},
-                ${sql.raw(test_logs.lesson_id.name)},
-                ${sql.raw(test_logs.marks.name)},
-                ${sql.raw(test_logs.max_marks.name)}
-            )
-            VALUES
+        INSERT INTO ${test_logs}
+        (
+            ${sql.raw(test_logs.user_id.name)},
+            ${sql.raw(test_logs.lesson_id.name)},
+            ${sql.raw(test_logs.marks.name)},
+            ${sql.raw(test_logs.max_marks.name)}
+        )
+        VALUES
             (
                 ${user.id},
                 ${attempt.lessonId},
                 ${attempt.marksAwarded},
                 ${attempt.maxMarks}
             )
-        `);
+    `);
   },
 );

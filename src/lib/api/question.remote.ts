@@ -87,7 +87,7 @@ export const fetchMultistepQuestionById = query(
             ORDER BY ${multistep_question_parts.index} ASC
         `),
       stepQuestions = await Promise.all(
-        partsData.map(async (part: typeof multistep_question_parts.$inferSelect) =>
+        partsData.map((part: typeof multistep_question_parts.$inferSelect) =>
           Question.load(part.part_question_id),
         ),
       ),
