@@ -4,10 +4,10 @@
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
 
     interface Props {
-        lesson: Lesson;
+        lesson: Lesson | null;
         results: QuestionAttempt[];
     }
-    let { lesson, results }: Props = $props();
+    let { lesson = null, results }: Props = $props();
 
     let correctCount = $derived(results.reduce((count, result) => count + result.marksAwarded, 0));
     let totalMarks = $derived(results.reduce((total, result) => total + result.question.marks, 0));

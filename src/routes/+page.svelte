@@ -31,7 +31,7 @@ import { hasLaunched } from "#lib/data/countdown.ts"
                 <div class="tryit-widget-slot">
                     <h3>Try a practice question</h3>
                     <div class="tryit-widget-subheadline">
-                        <TestWorkspace questionIds={["example-bidmas"]} hideMetadata=true />
+                        <TestWorkspace questionIds={["example-bidmas"]} hideMetadata={true} />
                     </div>
                 </div>
             </div>

@@ -9,5 +9,5 @@ export { default as ChartLegend } from "./ChartLegend.svelte";
 export { default as ChartTooltip } from "./ChartTooltip.svelte";
 
 export { createTooltip } from "./tooltip.svelte";
-export { niceTicks, colourForValue, buildCalendarWeeks } from "./scales";
+export { niceTicks, buildCalendarWeeks } from "./scales";
 export type * from "./types";

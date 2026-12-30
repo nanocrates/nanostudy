@@ -2,7 +2,7 @@
 </script>
 
 <header class="header">
-    <a href="/" class="btn btn-link brand nanostudy-icon"><img src="/nanostudy.svg" height="48" /></a>
+    <a href="/" class="btn btn-link brand nanostudy-icon" aria-label="Nanostudy Home"><img src="/nanostudy.svg" height="48" alt="Nanostudy Home" /></a>
     <a href="/home" class="btn btn-link">My study plan</a>
     <a href="/statistics" class="btn btn-link">My progress</a>
     <a href="/courses" class="btn btn-link">Discover topics</a>

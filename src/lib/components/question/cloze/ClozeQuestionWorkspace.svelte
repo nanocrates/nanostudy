@@ -1,9 +1,9 @@
 <script lang="ts">
     import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 
-    let { question, value = $bindable(""), onsubmit } = $props();
+    let { question, value = $bindable() } = $props();
 
-    let parts = $derived(question.prompt.split("{}"));
+    let parts = $derived(question.prompt.split("[[]]"));
 
     let answers = $state<string[]>([]);
 

@@ -4,6 +4,7 @@
     import HintDisplay from "#lib/components/question/display/HintDisplay.svelte";
     import ExplanationDisplay from "#lib/components/question/display/ExplanationDisplay.svelte";
     import Infobox from "#lib/components/markup/Infobox.svelte";
+    import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
 
     const { answerAttempt } = $props();
 
@@ -34,7 +35,7 @@
         <div class="steps-container">
             <Infobox label="Steps breakdown" collapsible={true}>
                 {#each answerAttempt.steps as step}
-                    <svelte:self answerAttempt={step} />
+                    <AnswerFeedback answerAttempt={step} />
                 {/each}
             </Infobox>
         </div>
@@ -61,9 +62,5 @@
         margin-top: 0.625rem;
         padding-left: 0.625rem;
         border-left: 2px solid var(--nano-border-color);
-    }
-
-    .steps-label {
-        margin-bottom: 0.375rem;
     }
 </style>

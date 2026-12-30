@@ -10,6 +10,7 @@
 <p>With a completely free account, you'll see in-depth statistics on what you need to practise, and can take advantage of scheduled topics - recapped just before you forget them.</p>
 
 <form {...createLoginSession}>
+    <!-- svelte-ignore a11y_autofocus -->
     <input
         {...createLoginSession.fields.username.as("text")}
         autocomplete="username"

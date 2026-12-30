@@ -15,7 +15,7 @@
 
     let { data } = $props();
     let { stats, allStats, filteredAttempts } = $derived(data);
-    let filters = $state<Filters>({
+    let filters = $derived<Filters>({
         date: data.filters?.date ?? null,
         evaluation: (data.filters?.evaluation as Filters['evaluation']) ?? null,
         hour: data.filters?.hour ?? null,
@@ -59,14 +59,14 @@
     <span><b>Filter by...</b></span>
     <div class="filter">
         <label for="date-filter">Date:</label>
-        <input type="date" id="date-filter" bind:value={filters.date} onchange={applyFilters} />
+        <input type="date" id="date-filter" bind:value={filters.date} onchange={() => applyFilters()} />
         {#if filters.date}
             <button type="button" onclick={() => { filters.date = ""; applyFilters(); }}>All time</button>
         {/if}
     </div>
     <div class="filter">
         <label for="evaluation-filter">Grading result:</label>
-        <select id="evaluation-filter" bind:value={filters.evaluation} onchange={applyFilters}>
+        <select id="evaluation-filter" bind:value={filters.evaluation} onchange={() => applyFilters()}>
             <option value="">Correct or incorrect</option>
             <option value="correct">Correct</option>
             <option value="incorrect">Incorrect</option>
@@ -150,11 +150,6 @@
     h2 {
         margin-top: 2rem;
         font-size: 1.875rem;
-    }
-
-    h3 {
-        margin-top: 1.5rem;
-        font-size: 1.25rem;
     }
 </style>
 

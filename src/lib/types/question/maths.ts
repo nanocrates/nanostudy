@@ -74,11 +74,12 @@ export class MathsAnswer extends Answer {
         requireForm: boolean = true,
     ): boolean {
         const studentExpr = parseTex(studentAnswer);
-        if (studentExpr == undefined || studentExpr == null) {
+        if (studentExpr == undefined) {
             console.log(
                 "Failed to parse student answer, their raw latex answer was",
                 studentAnswer,
             );
+            return false; // if it doesn't even parse, it can't be right.
         }
         for (const validAnswer of this.validAnswers) {
             let validExpr = parseTex(validAnswer);

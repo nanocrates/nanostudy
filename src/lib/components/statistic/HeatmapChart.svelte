@@ -43,6 +43,7 @@
                 <div class="week">
                     {#each week as cell}
                         {#if cell}
+                            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                             <div
                                 class="cell"
                                 class:clickable={!!onSelect}

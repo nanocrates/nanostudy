@@ -190,7 +190,13 @@ const parseJsonQuestionAttempt = async (
 };
 
 export const readQuestionAttemptRow = async (
-    row: typeof multimaths_questions.$inferSelect,
+    row: {
+        question_id: string;
+        marks: number;
+        max_marks: number;
+        answer_attempt: any;
+        steps: any;
+    },
 ): Promise<QuestionAttempt | null> => {
     let steps: QuestionAttempt[] | undefined = undefined;
     if (row.steps && row.steps.length > 0) {

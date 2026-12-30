@@ -1,7 +1,6 @@
 <script lang="ts">
-    let { questionIds, lesson, hideMetadata } = $props();
+    let { questionIds, lesson = null, hideMetadata = false } = $props();
 
-    import RawInput from "#lib/components/input/RawInput.svelte"
     import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
     import TestCompletionSummary from "#lib/components/test/TestCompletionSummary.svelte";
@@ -37,15 +36,15 @@
     async function submitAnswer(value) {
         currentAnswerAttempt = value;
         questionAttempts.push(currentAnswerAttempt);
-        logTestQuestionAnswer(currentAnswerAttempt);
+        await logTestQuestionAnswer(currentAnswerAttempt);
     }
 
     function handleKeydown(event) {
         if (!currentAnswerAttempt) return;
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            advanceQuestion();
-        }
+        if (event.key != 'Enter') return;
+
+        event.preventDefault();
+        advanceQuestion();
     }
 
     async function advanceQuestion() {
@@ -54,7 +53,7 @@
         currentQuestionNumber++;
 
         if (currentQuestionNumber > questionIds.length) {
-            logTestAnswers(questionAttempts);
+            await logTestAnswers(questionAttempts);
         }
     }
 
@@ -63,6 +62,7 @@
     }
 
     async function logTestAnswers(answers: QuestionAttempt[]) {
+        if (!lesson) return; // Don't log the test itself if it wasn't for an actual lesson.
         const marksAwarded = answers.reduce((sum, attempt) => sum + attempt.marksAwarded, 0);
         const maxMarks = answers.reduce((sum, attempt) => sum + attempt.question.marks, 0);
         await logTest({ attempt: new TestAttempt(
@@ -72,6 +72,10 @@
         )});
     }
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+<div id="test-workspace" role="group">
 
 {#if currentQuestionNumber <= questionIds.length}
 
@@ -102,3 +106,5 @@
 {:else}
 <TestCompletionSummary lesson={lesson} results={questionAttempts} />
 {/if}
+
+</div>

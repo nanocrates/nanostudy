@@ -8,10 +8,19 @@
     
     const allCourses = await Course.all();
 
-    const reviewQuestionIds = data.reviewSchedule.questions.map((q) => q.questionId);
+    const reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
 
     async function addCourse(courseId: string) {
-        document.getElementById("course-selector").value = "";
+        const courseSelector = document.getElementById("course-selector");
+        if (!courseSelector) {
+            console.log("ERROR: #course-selector html element is missing!")
+            return;
+        }
+        if (!(courseSelector instanceof HTMLSelectElement)) {
+            console.log("ERROR: #course-selector is not an HTMLSelectElement!")
+            return;
+        }
+        courseSelector.value = "";
         await addUserCourse({ courseId });
     }
 </script>
@@ -39,7 +48,7 @@ Welcome to your Nanostudy dashboard. Here, you can review your progress, continu
 <select id="course-selector">
     <option value="" selected>Add a course</option>
     {#each allCourses as course}
-        <option value={course.id} on:click={() => addCourse(course.id)}>{course.title}</option>
+        <option value={course.id} onclick={() => addCourse(course.id)}>{course.title}</option>
     {/each}
 </select>
 

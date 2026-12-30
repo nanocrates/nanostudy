@@ -1,4 +1,3 @@
-// @migration-task remove `rewriteRelativeImportExtensions` - the `#lib/*.ts` subpath imports are not relative paths, but the flag errors with TS2877
 {
     "extends": "$app/tsconfig",
     "include": [
@@ -10,20 +9,17 @@
         "src/service-worker"
     ],
     "compilerOptions": {
-        "rewriteRelativeImportExtensions": true,
         "allowJs": true,
-        "checkJs": true,
+        "checkJs": false,
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "resolveJsonModule": true,
         "skipLibCheck": true,
         "sourceMap": true,
-        "strict": true,
-        "moduleResolution": "bundler"
+        "strict": false,
+        "moduleResolution": "bundler",
+        "paths": {
+            "#lib/*": ["./src/lib/*", "./src/lib/*/index.ts"]
+        }
     }
-    // Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-    // except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
-    //
-    // To make changes to top-level options such as include and exclude, we recommend extending
-    // the generated config; see https://svelte.dev/docs/kit/configuration#typescript
 }

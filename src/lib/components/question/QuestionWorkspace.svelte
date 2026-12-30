@@ -11,12 +11,12 @@
 
     interface Props {
         question: Question;
-        submit: (value: string) => void;
+        submit: (value: string | QuestionAttempt) => void;
     }
 
     let { question, submit }: Props = $props();
 
-    let value = $state("");
+    let value: string | QuestionAttempt | null = $state("")
     let canSubmit = $derived(question.type !== "multistep" && question.type !== "multimaths" || value);
 
     function handleKeydown(event) {
@@ -44,7 +44,8 @@
     }
 </script>
 
-<div class="card" onkeydown={handleKeydown}>
+<svelte:window onkeydown={handleKeydown} />
+<div class="card" role="group">
 
     <MarksDisplay marks={question.marks} />
 

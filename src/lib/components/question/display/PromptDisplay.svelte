@@ -1,5 +1,5 @@
 <script lang="ts">
-    let { text, useHtml } = $props();
+    let { text, useHtml = false } = $props();
 
     import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 </script>

@@ -25,6 +25,6 @@
 <div>Loading question preview...</div>
 {/if}
 
-<ExplanationDisplay {question} />
+<ExplanationDisplay text={question.answer.explanation()} />
 
 </div>

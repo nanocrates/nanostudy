@@ -4,7 +4,7 @@ export abstract class Answer {
     public abstract display(): string;
     public abstract hint(): string | null;
     public abstract explanation(): string | null;
-    public abstract awardMarks(studentAnswer: string): number;
+    public abstract awardMarks(studentAnswer: string, maxMarks: number): number;
 }
 
 export class QuestionAttempt {

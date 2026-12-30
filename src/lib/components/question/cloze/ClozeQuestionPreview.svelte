@@ -3,11 +3,14 @@
 
     import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
 
-    let questionHtml = question.prompt;
-    for (const validAnswer of question.answer.answerBoxes) {
-        let answerDisplay = `<span class='answer-display'>${validAnswer[0]}</span>`;
-        questionHtml = questionHtml.replace("{}", answerDisplay);
-    }
+    const questionHtml = $derived(() => {
+        let html = question.prompt;
+        for (const validAnswer of question.answer.answerBoxes) {
+            const answerDisplay = `<span class='answer-display'>${validAnswer[0]}</span>`;
+            html = html.replace("{}", answerDisplay);
+        }
+        return html;
+    });
 </script>
 
 <PromptDisplay text={questionHtml} useHtml={true} />

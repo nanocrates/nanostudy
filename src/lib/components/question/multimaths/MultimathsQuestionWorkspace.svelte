@@ -1,13 +1,12 @@
 <script lang="ts">
-    let { question, value = $bindable("") } = $props();
-
-    import { QuestionAttempt } from "#lib/types/question";
-
     import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
     import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
-    import RawInput from "#lib/components/input/RawInput.svelte";
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
     import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+
+    let { question, value = $bindable() } = $props();
+
+    import { QuestionAttempt } from "#lib/types/question";
 
     var currentStepIndex = $state(1);
     var currentStep = $derived(question.steps[currentStepIndex-1]);
@@ -30,20 +29,19 @@
 
     async function finishQuestion() {
         question.answer = answers[answers.length - 1].question.answer;
-        let result = new QuestionAttempt(
+        value = new QuestionAttempt(
             question,
             answers.reduce((total, attempt) => total + attempt.marksAwarded, 0),
             question.answer.studentAnswer,
             answers,
         );
-        value = result;
     }
 </script>
 
 <QuestionDisplay {question} />
 
 {#each question.steps.slice(0, currentStepIndex-1) as step, stepIndex}
-<QuestionPreview question={step} />
+    <QuestionPreview question={step} />
 {/each}
 
 {#if currentAnswerAttempt === null}
@@ -53,7 +51,7 @@
     <AnswerFeedback answerAttempt={currentAnswerAttempt} />
     <div>
         {#if currentStepIndex < question.steps.length}
-        <button class="btn" onclick={advanceStep}>Next Step</button>
+            <button class="btn" onclick={advanceStep}>Next Step</button>
         {/if}
     </div>
 {/if}

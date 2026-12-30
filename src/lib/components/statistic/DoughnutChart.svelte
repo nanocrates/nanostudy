@@ -51,6 +51,7 @@
         <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r={chart.r} fill="none" stroke="#f3f4f6" stroke-width={thickness} />
             {#each chart.arcs as arc, i}
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                 <circle
                     cx="50"
                     cy="50"

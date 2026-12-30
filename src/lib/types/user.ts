@@ -10,7 +10,7 @@ export class User {
     ) {}
 
     static async loadSession(sessionToken: string): Promise<User> {
-        return await findUserBySession(sessionToken);
+        return await findUserBySession({ token: sessionToken });
     }
 
     async courses(): Promise<Course[]> {
