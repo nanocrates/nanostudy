@@ -36,21 +36,6 @@ export async function fetchUserFromSession(
     return new User(data.id, data.username, data.password_hash, data.admin);
 }
 
-export async function fetchUserFromUsername(
-    username: string,
-): Promise<User | null> {
-    const [data] = await db.execute<typeof users.$inferSelect>(sql`
-        SELECT *
-        FROM ${users}
-        WHERE ${users.username} = ${username}
-    `);
-    if (!data) {
-        return null;
-    }
-    const courses = await fetchCoursesByUserId(data.id);
-    return new User(data.id, data.username, data.password_hash, data.admin, courses);
-}
-
 export async function insertUser(user: User, passwordHash: string): Promise<number> {
     const [data] = await db.execute<Pick<typeof users.$inferSelect, "id">>(sql`
 	    INSERT INTO ${users}
