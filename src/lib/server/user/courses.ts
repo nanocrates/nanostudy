@@ -1,8 +1,8 @@
-import {courses, user_courses} from "./db/schema";
-import {db} from "./db";
+import {Course} from "#lib/types/curriculum.ts";
+import {db} from "#lib/server/db";
+import {courses, user_courses} from "#lib/server/db/schema.ts";
 import {sql} from "drizzle-orm";
-import {Course} from "#lib/types/curriculum";
-import {col} from "./db/query";
+import {col} from "#lib/server/db/query.ts";
 
 export async function fetchCoursesByUserId(
     userId: number,
@@ -10,7 +10,7 @@ export async function fetchCoursesByUserId(
     const data = await db.execute<typeof courses.$inferSelect>(sql`
         SELECT ${courses}.*
         FROM ${courses}
-        JOIN ${user_courses} ON ${courses.id} = ${user_courses.course_id}
+                 JOIN ${user_courses} ON ${courses.id} = ${user_courses.course_id}
         WHERE ${col(user_courses.user_id)} = ${userId}
     `);
     console.log(data);
@@ -22,4 +22,3 @@ export async function fetchCoursesByUserId(
         row.grade_scale,
     ));
 }
-

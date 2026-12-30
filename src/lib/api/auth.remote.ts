@@ -2,10 +2,6 @@ import { form, getRequestEvent, query } from "$app/server";
 import { redirect } from "@sveltejs/kit";
 import * as v from "valibot";
 import { User } from "#lib/types/user";
-import {
-    fetchCoursesByUserId,
-
-} from "#lib/server/auth.ts";
 import { db } from "../server/db";
 import { sql } from "drizzle-orm";
 import { user_courses, users } from "#lib/server/db/schema.ts";
@@ -16,6 +12,7 @@ import {fetchUserFromUsername} from "#lib/server/auth/login.ts";
 import {insertUser} from "#lib/server/auth/register.ts";
 import {fetchUserFromSession, insertLoginSession} from "#lib/server/auth/session.ts";
 import {requireLogin} from "#lib/server/auth/token.ts";
+import {fetchCoursesByUserId} from "#lib/server/user/courses.ts";
 
 export const findUserBySession = query(
     v.object({
