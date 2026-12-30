@@ -31,3 +31,4 @@ vite.config.ts.timestamp-*
 nanostudy-content/
 content.json5
 backup/
+.idea/
