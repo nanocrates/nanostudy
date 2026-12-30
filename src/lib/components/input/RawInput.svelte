@@ -3,11 +3,7 @@
 </script>
 
 <div class="input-container">
-    <input
-        bind:value
-        type="text"
-        class="text-input text-input-accent"
-    />
+  <input bind:value type="text" class="text-input text-input-accent" />
 </div>
 
 <style>

@@ -1,202 +1,177 @@
-import type {
-    ConstrainedVariable,
-    DerivedVariable,
-} from "#lib/server/db/schema";
+import { evaluate, simplify } from "@cortex-js/compute-engine";
+
+import type { ConstrainedVariable, DerivedVariable } from "#lib/server/db/schema";
 import { MathsQuestion } from "#lib/types/question";
 import { type GeneratedVariable, MathsAnswer } from "#lib/types/question/maths";
-import { evaluate, simplify } from "@cortex-js/compute-engine";
+
 import { parseTex, simplifyAbnormalities } from "./simplify";
 
 export class MathsQuestionTemplate {
-    public readonly type: string = "maths-template";
+  public readonly type: string = "maths-template";
 
-    public constructor(
-        public id: string,
-        public prompt: string,
-        public marks: number,
-        public constrained: ConstrainedVariable[],
-        public derived: DerivedVariable[],
-        public constraints: string[],
-        public answers: string[],
-        public hint: string | null,
-        public explanation: string | null,
-        public markingEngine: string | null,
-    ) {}
+  public constructor(
+    public id: string,
+    public prompt: string,
+    public marks: number,
+    public constrained: ConstrainedVariable[],
+    public derived: DerivedVariable[],
+    public constraints: string[],
+    public answers: string[],
+    public hint: string | null,
+    public explanation: string | null,
+    public markingEngine: string | null,
+  ) {}
 
-    public generateVariables(): GeneratedVariable[] {
-        for (let attempt = 0; attempt < 30; attempt += 1) {
-            const variables: GeneratedVariable[] = [];
-            for (const constrainedVariable of this.constrained) {
-                const generatedValue =
-                    generateVariableValue(constrainedVariable);
-                variables.push({
-                    name: constrainedVariable.name,
-                    value: generatedValue,
-                });
-            }
-            let derivedVariables;
-            try {
-                derivedVariables = generateDerivedVariables(
-                    variables,
-                    this.derived,
-                );
-            } catch  {
-                
-                continue;
-            }
-            variables.push(...derivedVariables);
-            for (const constraint of this.constraints) {
-                try {
-                    validateConstraint(constraint, variables);
-                } catch  {
-                    
-                    continue; // TODO: USE A VALIDITY FLAG AND RETRY PROPERLY
-                }
-            }
-            return variables;
+  public generateVariables(): GeneratedVariable[] {
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const variables: GeneratedVariable[] = [];
+      for (const constrainedVariable of this.constrained) {
+        const generatedValue = generateVariableValue(constrainedVariable);
+        variables.push({
+          name: constrainedVariable.name,
+          value: generatedValue,
+        });
+      }
+      let derivedVariables;
+      try {
+        derivedVariables = generateDerivedVariables(variables, this.derived);
+      } catch {
+        continue;
+      }
+      variables.push(...derivedVariables);
+      for (const constraint of this.constraints) {
+        try {
+          validateConstraint(constraint, variables);
+        } catch {
+          continue; // TODO: USE A VALIDITY FLAG AND RETRY PROPERLY
         }
-        throw new Error(
-            `Failed to generate valid variables for question ${this.id} after 30 attempts.`,
-        );
+      }
+      return variables;
+    }
+    throw new Error(
+      `Failed to generate valid variables for question ${this.id} after 30 attempts.`,
+    );
+  }
+
+  public generate(variables?: GeneratedVariable[]): MathsQuestion {
+    if (!variables || variables.length === 0) {
+      variables = this.generateVariables();
+    } else {
+      variables = variables.concat(generateDerivedVariables(variables, this.derived));
+    }
+    for (const constraint of this.constraints) {
+      validateConstraint(constraint, variables);
     }
 
-    public generate(variables?: GeneratedVariable[]): MathsQuestion {
-        if (!variables || variables.length === 0) {
-            variables = this.generateVariables();
-        } else {
-            variables = variables.concat(
-                generateDerivedVariables(variables, this.derived),
-            );
-        }
-        for (const constraint of this.constraints) {
-            validateConstraint(constraint, variables);
-        }
+    const question = new MathsQuestion(
+      this.id,
+      this.prompt,
+      this.marks,
+      new MathsAnswer(
+        [...this.answers], // HACK: Oh, this line... I have no idea why it's the same answer object across steps, but I guess it is. This seems to work - for now.
+        this.hint,
+        this.explanation,
+        this.markingEngine ?? "cas",
+      ),
+    );
 
-        const question = new MathsQuestion(
-            this.id,
-            this.prompt,
-            this.marks,
-            new MathsAnswer(
-                [...this.answers], // HACK: Oh, this line... I have no idea why it's the same answer object across steps, but I guess it is. This seems to work - for now.
-                this.hint,
-                this.explanation,
-                this.markingEngine ?? "cas",
-            ),
-        );
-
-        question.prompt = insertVariablesIntoExpression(
-            question.prompt,
-            variables,
-        );
-        for (let i = 0; i < question.answer.validAnswers.length; i += 1) {
-            question.answer.validAnswers[i] = insertVariablesIntoExpression(
-                question.answer.validAnswers[i],
-                variables,
-            );
-        }
-        if (question.answer.mathsHint) {
-            question.answer.mathsHint = insertVariablesIntoExpression(
-                question.answer.mathsHint,
-                variables,
-            );
-        }
-        if (question.answer.mathsExplanation) {
-            question.answer.mathsExplanation = insertVariablesIntoExpression(
-                question.answer.mathsExplanation,
-                variables,
-            );
-        }
-
-        return question;
+    question.prompt = insertVariablesIntoExpression(question.prompt, variables);
+    for (let i = 0; i < question.answer.validAnswers.length; i += 1) {
+      question.answer.validAnswers[i] = insertVariablesIntoExpression(
+        question.answer.validAnswers[i],
+        variables,
+      );
     }
+    if (question.answer.mathsHint) {
+      question.answer.mathsHint = insertVariablesIntoExpression(
+        question.answer.mathsHint,
+        variables,
+      );
+    }
+    if (question.answer.mathsExplanation) {
+      question.answer.mathsExplanation = insertVariablesIntoExpression(
+        question.answer.mathsExplanation,
+        variables,
+      );
+    }
+
+    return question;
+  }
 }
 
-export function validateConstraint(
-    constraint: string,
-    variables: GeneratedVariable[],
-): void {
-    let evaluatedValue: string;
-    try {
-        const expressionWithValues = insertVariablesIntoExpression(
-            constraint,
-            variables,
-        ),
-         parsedExpression = parseTex(expressionWithValues);
-        evaluatedValue = evaluate(parsedExpression).toNumericValue().toString();
-    } catch (error) {
-        
-        throw new SyntaxError(`Constraint is syntactically invalid: ${  error}`, { cause: error });
-    }
-    if (evaluatedValue === "0") {
-        
-        throw new Error(
-            `Constraint ${constraint} evaluated to false with variables ${JSON.stringify(variables)}. Evaluated value: ${evaluatedValue}`,
-        );
-    }
+export function validateConstraint(constraint: string, variables: GeneratedVariable[]): void {
+  let evaluatedValue: string;
+  try {
+    const expressionWithValues = insertVariablesIntoExpression(constraint, variables),
+      parsedExpression = parseTex(expressionWithValues);
+    evaluatedValue = evaluate(parsedExpression).toNumericValue().toString();
+  } catch (error) {
+    throw new SyntaxError(`Constraint is syntactically invalid: ${error}`, { cause: error });
+  }
+  if (evaluatedValue === "0") {
+    throw new Error(
+      `Constraint ${constraint} evaluated to false with variables ${JSON.stringify(variables)}. Evaluated value: ${evaluatedValue}`,
+    );
+  }
 }
 
 export function generateDerivedVariables(
-    variables: GeneratedVariable[],
-    derived: DerivedVariable[],
+  variables: GeneratedVariable[],
+  derived: DerivedVariable[],
 ): GeneratedVariable[] {
-    const derivedVariables: GeneratedVariable[] = [];
-    for (const derivedVariable of derived) {
-        derivedVariables.push(
-            evaluateDerivedVariable(derivedVariable, variables),
-        );
-    }
-    return derivedVariables;
+  const derivedVariables: GeneratedVariable[] = [];
+  for (const derivedVariable of derived) {
+    derivedVariables.push(evaluateDerivedVariable(derivedVariable, variables));
+  }
+  return derivedVariables;
 }
 
 export function insertVariablesIntoExpression(
-    expression: string,
-    variables: GeneratedVariable[],
+  expression: string,
+  variables: GeneratedVariable[],
 ): string {
-    let expressionWithValues = expression;
-    for (const variable of variables) {
-        expressionWithValues = expressionWithValues.replaceAll(
-            `[[${variable.name}]]`,
-            `{${  variable.value  }}`,
-        );
-    }
-    return simplifyAbnormalities(expressionWithValues);
+  let expressionWithValues = expression;
+  for (const variable of variables) {
+    expressionWithValues = expressionWithValues.replaceAll(
+      `[[${variable.name}]]`,
+      `{${variable.value}}`,
+    );
+  }
+  return simplifyAbnormalities(expressionWithValues);
 }
 
 export function evaluateDerivedVariable(
-    derivedVariable: DerivedVariable,
-    variables: GeneratedVariable[],
+  derivedVariable: DerivedVariable,
+  variables: GeneratedVariable[],
 ): GeneratedVariable {
-    const expressionWithValues = insertVariablesIntoExpression(
-        derivedVariable.expression,
-        variables,
-    ),
-     value = simplify(expressionWithValues);
+  const expressionWithValues = insertVariablesIntoExpression(derivedVariable.expression, variables),
+    value = simplify(expressionWithValues);
 
-    return {
-        name: derivedVariable.name,
-        value: value.toLatex(),
-    };
+  return {
+    name: derivedVariable.name,
+    value: value.toLatex(),
+  };
 }
 
 export function generateVariableValue(variable: ConstrainedVariable): string {
-    const {min} = variable,
-     {max} = variable,
-     step = variable.step || 1;
+  const { min } = variable,
+    { max } = variable,
+    step = variable.step || 1;
 
-    let generatedValue: number;
-    if (!variable.exclude) {
-        variable.exclude = [];
+  let generatedValue: number;
+  if (!variable.exclude) {
+    variable.exclude = [];
+  }
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    const range = Math.floor((max - min) / step),
+      randomStep = Math.floor(Math.random() * (range + 1));
+    generatedValue = min + randomStep * step;
+    if (!variable.exclude.includes(generatedValue)) {
+      return generatedValue.toString();
     }
-    for (let attempt = 0; attempt < 30; attempt += 1) {
-        const range = Math.floor((max - min) / step),
-         randomStep = Math.floor(Math.random() * (range + 1));
-        generatedValue = min + randomStep * step;
-        if (!variable.exclude.includes(generatedValue)) {
-            return generatedValue.toString();
-        }
-    }
+  }
 
-    throw new Error(
-        `Failed to generate a valid value for variable ${variable.name} after 30 attempts.`,
-    );
+  throw new Error(
+    `Failed to generate a valid value for variable ${variable.name} after 30 attempts.`,
+  );
 }

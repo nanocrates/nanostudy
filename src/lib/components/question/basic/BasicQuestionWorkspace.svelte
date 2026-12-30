@@ -1,8 +1,8 @@
 <script lang="ts">
-    let { question, value = $bindable() } = $props();
+  let { question, value = $bindable() } = $props();
 
-    import BasicQuestionDisplay from "#lib/components/question/basic/BasicQuestionDisplay.svelte";
-    import RawInput from "#lib/components/input/RawInput.svelte";
+  import RawInput from "#lib/components/input/RawInput.svelte";
+  import BasicQuestionDisplay from "#lib/components/question/basic/BasicQuestionDisplay.svelte";
 </script>
 
 <BasicQuestionDisplay {question} />

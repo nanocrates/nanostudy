@@ -7,8 +7,7 @@
   } & Partial<MathfieldElementAttributes>;
 
   let { value = $bindable(""), ...rest }: Props = $props(),
-
-   raw = $derived(value.replaceAll(/^\$|\$$/g, ""));
+    raw = $derived(value.replaceAll(/^\$|\$$/g, ""));
 </script>
 
 <math-field
@@ -34,4 +33,3 @@
     --selection-color: inherit;
   }
 </style>
-

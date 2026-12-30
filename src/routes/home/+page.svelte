@@ -1,54 +1,52 @@
 <script lang="ts">
-    let { data } = $props();
+  let { data } = $props();
 
-    import { Course } from "#lib/types/curriculum";
-    import { addUserCourse } from "#lib/api/auth.remote.ts";
-    import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
-    import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
-    
-    const allCourses = await Course.all(),
+  import { addUserCourse } from "#lib/api/auth.remote.ts";
+  import { Course } from "#lib/types/curriculum";
 
-     reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
+  import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
+  import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
 
-    async function addCourse(courseId: string) {
-        const courseSelector = document.querySelector("#course-selector");
-        if (!courseSelector) {
-            
-            return;
-        }
-        if (!(courseSelector instanceof HTMLSelectElement)) {
-            
-            return;
-        }
-        courseSelector.value = "";
-        await addUserCourse({ courseId });
+  const allCourses = await Course.all(),
+    reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
+
+  async function addCourse(courseId: string) {
+    const courseSelector = document.querySelector("#course-selector");
+    if (!courseSelector) {
+      return;
     }
+    if (!(courseSelector instanceof HTMLSelectElement)) {
+      return;
+    }
+    courseSelector.value = "";
+    await addUserCourse({ courseId });
+  }
 </script>
 
 <h2>Hello, {data.user.username}!</h2>
 
-Welcome to your Nanostudy dashboard. Here, you can review your progress, continue lessons, and revisit questions that need more practice.
+Welcome to your Nanostudy dashboard. Here, you can review your progress, continue lessons, and
+revisit questions that need more practice.
 
-<br/>
+<br />
 
 <h3>Review forgotten topics</h3>
 
 {#if reviewQuestionIds.length === 0}
-    <p class="no-review">You have no questions to review at this time. Check back later!</p>
+  <p class="no-review">You have no questions to review at this time. Check back later!</p>
 {:else}
-    <TestWorkspace questionIds={reviewQuestionIds} />
+  <TestWorkspace questionIds={reviewQuestionIds} />
 {/if}
 
 <h3>Your courses</h3>
 
 {#each await data.user.courses() as course}
-<CourseCard {course} />
+  <CourseCard {course} />
 {/each}
 
 <select id="course-selector">
-    <option value="" selected>Add a course</option>
-    {#each allCourses as course}
-        <option value={course.id} onclick={() => addCourse(course.id)}>{course.title}</option>
-    {/each}
+  <option value="" selected>Add a course</option>
+  {#each allCourses as course}
+    <option value={course.id} onclick={() => addCourse(course.id)}>{course.title}</option>
+  {/each}
 </select>
-

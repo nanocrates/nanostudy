@@ -1,5 +1,5 @@
 <script lang="ts">
-    let { readContent } = $props()
+  let { readContent } = $props();
 </script>
 
 <p>{readContent}</p>

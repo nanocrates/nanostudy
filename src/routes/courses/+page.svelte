@@ -1,12 +1,11 @@
 <script lang="ts">
-    import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
-    let { data } = $props();
+  import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
+  let { data } = $props();
 </script>
 
 <h2>Which course would you like to practise today?</h2>
-<br/>
+<br />
 
 {#each data.courses as course}
-<CourseCard {course} />
+  <CourseCard {course} />
 {/each}
-

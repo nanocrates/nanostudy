@@ -1,34 +1,26 @@
 <script lang="ts">
-    import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
+  import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 
-    let { question, value = $bindable() } = $props(),
+  let { question, value = $bindable() } = $props(),
+    parts = $derived(question.prompt.split("[[]]")),
+    answers = $state<string[]>([]);
 
-     parts = $derived(question.prompt.split("[[]]")),
+  $effect(() => {
+    answers = Array(Math.max(0, parts.length - 1)).fill("");
+  });
 
-     answers = $state<string[]>([]);
-
-    $effect(() => {
-        answers = Array(Math.max(0, parts.length - 1)).fill("");
-    });
-
-    $effect(() => {
-        value = answers.join("; ");
-    });
+  $effect(() => {
+    value = answers.join("; ");
+  });
 </script>
 
 <MathsRenderer>
-    <span class="question-prompt">
-        {#each parts as part, i}
-            {part}
-            {#if i < parts.length - 1}
-                <input
-                    type="text"
-                    class="answer-input"
-                    id="answer-input-{i}"
-                    bind:value={answers[i]}
-                />
-            {/if}
-        {/each}
-    </span>
+  <span class="question-prompt">
+    {#each parts as part, i}
+      {part}
+      {#if i < parts.length - 1}
+        <input type="text" class="answer-input" id="answer-input-{i}" bind:value={answers[i]} />
+      {/if}
+    {/each}
+  </span>
 </MathsRenderer>
-

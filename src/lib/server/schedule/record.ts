@@ -1,70 +1,60 @@
-import type { QuestionAttempt } from "#lib/types/question";
 import { sql } from "drizzle-orm";
-import { db } from "../db";
-import { review_schedule } from "../db/schema";
 import { DefaultScheduler, type DefaultSchedulerCard, Rating } from "ts-fsrs";
-import { col } from "../db/query";
+
 import { getNow } from "#lib/common/clock";
+import type { QuestionAttempt } from "#lib/types/question";
+
+import { db } from "../db";
+import { col } from "../db/query";
+import { review_schedule } from "../db/schema";
 
 /** The scheduler instance used to calculate FSRS information and the next review date for a question. */
 const scheduler = await DefaultScheduler({
-    desiredRetention: 0.85,
-    enableFuzz: true,
-    learningSteps: ["1m"],
-    maximumInterval: 90,
-    relearningSteps: ["1m"],
+  desiredRetention: 0.85,
+  enableFuzz: true,
+  learningSteps: ["1m"],
+  maximumInterval: 90,
+  relearningSteps: ["1m"],
 });
 
-export const recordQuestionReview = async (
-    userId: number,
-    attempt: QuestionAttempt,
-) => {
-    const [existingData] = 
-        await db.execute<typeof review_schedule.$inferSelect>(sql`
+export const recordQuestionReview = async (userId: number, attempt: QuestionAttempt) => {
+  const [existingData] = await db.execute<typeof review_schedule.$inferSelect>(sql`
         SELECT *
         FROM ${review_schedule}
         WHERE ${review_schedule.user_id} = ${userId}
             AND ${review_schedule.question_id} = ${attempt.question.id}
-    `)
-    ,
-
-     currentCard: DefaultSchedulerCard = existingData
-        ? {
-              cardId: attempt.question.id,
-              difficulty: existingData.difficulty,
-              dueAt: new Date(existingData.due),
-              lapses: existingData.lapses,
-              lastReviewAt: existingData.last_review_at
-                  ? new Date(existingData.last_review_at)
-                  : undefined,
-              learningStep: existingData.learning_step,
-              reps: existingData.reps,
-              scheduleStatus:
-                  existingData.schedule_status as DefaultSchedulerCard["scheduleStatus"],
-              scheduledDays: existingData.scheduled_days,
-              stability: existingData.stability,
-              stabilityFast: existingData.stability_fast,
-              state: existingData.state as DefaultSchedulerCard["state"],
-          }
-        : scheduler.newCard({ cardId: attempt.question.id }),
-
-     grade =
-        attempt.marksAwarded === attempt.question.marks
-            ? Rating.Good
-            : Rating.Again,
-
-     { card: newCard } = scheduler.review({
-        card: currentCard,
-        grade,
-        now: getNow(),
+    `),
+    currentCard: DefaultSchedulerCard = existingData
+      ? {
+          cardId: attempt.question.id,
+          difficulty: existingData.difficulty,
+          dueAt: new Date(existingData.due),
+          lapses: existingData.lapses,
+          lastReviewAt: existingData.last_review_at
+            ? new Date(existingData.last_review_at)
+            : undefined,
+          learningStep: existingData.learning_step,
+          reps: existingData.reps,
+          scheduleStatus: existingData.schedule_status as DefaultSchedulerCard["scheduleStatus"],
+          scheduledDays: existingData.scheduled_days,
+          stability: existingData.stability,
+          stabilityFast: existingData.stability_fast,
+          state: existingData.state as DefaultSchedulerCard["state"],
+        }
+      : scheduler.newCard({ cardId: attempt.question.id }),
+    grade = attempt.marksAwarded === attempt.question.marks ? Rating.Good : Rating.Again,
+    { card: newCard } = scheduler.review({
+      card: currentCard,
+      grade,
+      now: getNow(),
     });
 
-    if (grade === Rating.Again) {
-        // If the user fails the question, schedule it for review almost instantly (10ms).
-        newCard.dueAt = new Date(getNow().getTime() + 10);
-    }
+  if (grade === Rating.Again) {
+    // If the user fails the question, schedule it for review almost instantly (10ms).
+    newCard.dueAt = new Date(getNow().getTime() + 10);
+  }
 
-    await db.execute(sql`
+  await db.execute(sql`
         INSERT INTO ${review_schedule} (
             ${col(review_schedule.user_id)},
             ${col(review_schedule.question_id)},

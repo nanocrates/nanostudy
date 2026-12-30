@@ -4,10 +4,10 @@ import { defineConfig } from "drizzle-kit";
 config({ path: ".env" });
 
 export default defineConfig({
-    dbCredentials: {
-        url: process.env.DATABASE_URL!,
-    },
-    dialect: "postgresql",
-    out: "./out/supabase/migrations",
-    schema: "./src/lib/server/db/schema.ts",
+  dbCredentials: {
+    url: process.env.DATABASE_URL!,
+  },
+  dialect: "postgresql",
+  out: "./out/supabase/migrations",
+  schema: "./src/lib/server/db/schema.ts",
 });

@@ -1,58 +1,57 @@
 <script lang="ts">
-    import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
-    import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
-    import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
-    import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+  import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
+  import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
+  import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+  import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
 
-    let { question, value = $bindable() } = $props();
+  let { question, value = $bindable() } = $props();
 
-    import { QuestionAttempt } from "#lib/types/question";
+  import { QuestionAttempt } from "#lib/types/question";
 
-    let currentStepIndex = $state(1),
-     currentStep = $derived(question.steps[currentStepIndex-1]),
-     answers = [],
-     currentAnswerAttempt = $state();
+  let currentStepIndex = $state(1),
+    currentStep = $derived(question.steps[currentStepIndex - 1]),
+    answers = [],
+    currentAnswerAttempt = $state();
 
-    function submitAnswer(attempt) {
-        question.steps[currentStepIndex-1].answer = attempt.question.answer;
-        currentAnswerAttempt = attempt;
-        answers.push(attempt);
-        if (currentStepIndex >= question.steps.length) {
-            finishQuestion();
-        }
+  function submitAnswer(attempt) {
+    question.steps[currentStepIndex - 1].answer = attempt.question.answer;
+    currentAnswerAttempt = attempt;
+    answers.push(attempt);
+    if (currentStepIndex >= question.steps.length) {
+      finishQuestion();
     }
+  }
 
-    function advanceStep() {
-        currentAnswerAttempt = undefined;
-        currentStepIndex += 1;
-    }
+  function advanceStep() {
+    currentAnswerAttempt = undefined;
+    currentStepIndex += 1;
+  }
 
-    function finishQuestion() {
-        question.answer = answers.at(-1).question.answer;
-        value = new QuestionAttempt(
-            question,
-            answers.reduce((total, attempt) => total + attempt.marksAwarded, 0),
-            question.answer.studentAnswer,
-            answers,
-        );
-    }
+  function finishQuestion() {
+    question.answer = answers.at(-1).question.answer;
+    value = new QuestionAttempt(
+      question,
+      answers.reduce((total, attempt) => total + attempt.marksAwarded, 0),
+      question.answer.studentAnswer,
+      answers,
+    );
+  }
 </script>
 
 <QuestionDisplay {question} />
 
-{#each question.steps.slice(0, currentStepIndex-1) as step, stepIndex}
-    <QuestionPreview question={step} />
+{#each question.steps.slice(0, currentStepIndex - 1) as step, stepIndex}
+  <QuestionPreview question={step} />
 {/each}
 
 {#if currentAnswerAttempt === null}
-    <p>Step {currentStepIndex}</p>
-    <QuestionWorkspace question={currentStep} submit={submitAnswer} />
+  <p>Step {currentStepIndex}</p>
+  <QuestionWorkspace question={currentStep} submit={submitAnswer} />
 {:else}
-    <AnswerFeedback answerAttempt={currentAnswerAttempt} />
-    <div>
-        {#if currentStepIndex < question.steps.length}
-            <button class="btn" onclick={advanceStep}>Next Step</button>
-        {/if}
-    </div>
+  <AnswerFeedback answerAttempt={currentAnswerAttempt} />
+  <div>
+    {#if currentStepIndex < question.steps.length}
+      <button class="btn" onclick={advanceStep}>Next Step</button>
+    {/if}
+  </div>
 {/if}
-
