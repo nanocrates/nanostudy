@@ -3,20 +3,20 @@ import { Question } from "#lib/types/question/question";
 import { Answer } from "#lib/types/question/answer";
 
 export class ClozeQuestion extends Question {
-    readonly type: string = "cloze";
+    public readonly type: string = "cloze";
 
-    constructor(id: string, prompt: string, answer: ClozeAnswer) {
-        let marks = answer.answerBoxes.length;
+    public constructor(id: string, prompt: string, answer: ClozeAnswer) {
+        const marks = answer.answerBoxes.length;
         super(id, prompt, marks, answer);
     }
 
-    static async load(id: string): Promise<ClozeQuestion | null> {
-        return await fetchClozeQuestionById({ questionId: id });
+    public static       async load(id: string): Promise<ClozeQuestion | null> {
+        return fetchClozeQuestionById({ questionId: id });
     }
 }
 
 export class ClozeAnswer extends Answer {
-    constructor(
+    public constructor(
         public answerBoxes: string[][], // [box][option]
         public clozeHint: string | null,
         public clozeExplanation: string | null,
@@ -26,8 +26,8 @@ export class ClozeAnswer extends Answer {
 
     public display(): string {
         let displayedAnswer = "";
-        for (let validAnswer of this.answerBoxes) {
-            displayedAnswer += validAnswer[0] + "; ";
+        for (const validAnswer of this.answerBoxes) {
+            displayedAnswer += `${validAnswer[0]  }; `;
         }
         displayedAnswer = displayedAnswer.endsWith("; ")
             ? displayedAnswer.slice(0, -2)
@@ -44,11 +44,11 @@ export class ClozeAnswer extends Answer {
     }
 
     public awardMarks(studentAnswer: string, maxMarks: number): number {
-        let marks = maxMarks;
-        let studentAnswers = studentAnswer.split("; ");
-        for (let i = 0; i < this.answerBoxes.length; i++) {
+        let marks = maxMarks,
+         studentAnswers = studentAnswer.split("; ");
+        for (let i = 0; i < this.answerBoxes.length; i += 1) {
             if (!this.answerBoxes[i].includes(studentAnswers[i])) {
-                marks--;
+                marks -= 1;
             }
         }
         return marks;

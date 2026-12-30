@@ -5,13 +5,13 @@ import { review_schedule } from "../db/schema";
 import type { ScheduleStatus, State } from "ts-fsrs";
 import { getNow } from "#lib/common/clock.ts";
 
-const readReviewScheduleRow = async (
+const readReviewScheduleRow =        (
     data: typeof review_schedule.$inferSelect,
-): Promise<QuestionSchedule> => {
-    return new QuestionSchedule(
+): QuestionSchedule => 
+    new QuestionSchedule(
         data.question_id,
         new Date(data.due),
-        data.last_review_at ? new Date(data.last_review_at) : null,
+        data.last_review_at ? new Date(data.last_review_at) : undefined,
         data.stability,
         data.stability_fast,
         data.difficulty,
@@ -21,22 +21,22 @@ const readReviewScheduleRow = async (
         data.lapses,
         data.state as State,
         data.schedule_status as ScheduleStatus,
-    );
-};
+    )
+;
 
 export const getDueQuestions = async (
     userId: number,
 ): Promise<StudySchedule> => {
-    const cutoff = getEndOfStudyDay();
-    console.log(cutoff.toISOString());
-    const data = await db.execute<typeof review_schedule.$inferSelect>(sql`
+    const cutoff = getEndOfStudyDay(),
+    
+     data = await db.execute<typeof review_schedule.$inferSelect>(sql`
         SELECT *
         FROM ${review_schedule}
         WHERE ${review_schedule.user_id} = ${userId}
             AND ${review_schedule.due} <= ${cutoff.toISOString()}
         ORDER BY ${review_schedule.due} ASC
-    `);
-    const dueQuestions = await Promise.all(data.map(readReviewScheduleRow));
+    `),
+     dueQuestions = await Promise.all(data.map(readReviewScheduleRow));
     return new StudySchedule(dueQuestions);
 };
 

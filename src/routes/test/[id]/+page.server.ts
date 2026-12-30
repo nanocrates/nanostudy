@@ -14,9 +14,9 @@ export const load: PageServerLoad = async ({ params }) => {
         );
     }
 
-    let allQuestions: Question[] = await lesson.questions();
-    let questionIds: string[] = allQuestions.map((x) => x.id);
-    let totalMarks: number = questionIds.length; // TODO: add mark counter
+    const allQuestions: Question[] = await lesson.questions(),
+     questionIds: string[] = allQuestions.map((x) => x.id),
+     totalMarks: number = questionIds.length; // TODO: add mark counter
 
     return {
         lesson,

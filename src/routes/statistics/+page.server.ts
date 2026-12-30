@@ -1,13 +1,12 @@
 import * as v from "valibot";
 import type { PageServerLoad } from "./$types";
-import { fetchQuestionHistory, fetchStatistics, fetchUserStatistics } from "#lib/api/statistics.remote"; // adjust if your imports differ
+import { fetchQuestionHistory, fetchStatistics, fetchUserStatistics } from "#lib/api/statistics.remote"; // Adjust if your imports differ
 
 const SearchParamsSchema = v.object({
-    date: v.fallback(v.pipe(v.string(), v.nonEmpty()), null),
-    evaluation: v.fallback(v.picklist(["correct", "incorrect", "partial"]), null), // adjust allowed values if needed
+    date: v.fallback(v.pipe(v.string(), v.nonEmpty())),
+    evaluation: v.fallback(v.picklist(["correct", "incorrect", "partial"])), // Adjust allowed values if needed
     hour: v.fallback(
-        v.pipe(v.string(), v.nonEmpty(), v.transform(Number), v.number(), v.integer(), v.minValue(0), v.maxValue(23)),
-        null
+        v.pipe(v.string(), v.nonEmpty(), v.transform(Number), v.number(), v.integer(), v.minValue(0), v.maxValue(23))
     ),
 });
 
@@ -15,28 +14,28 @@ export const load: PageServerLoad = async ({ url }) => {
     const { date, evaluation, hour } = v.parse(
         SearchParamsSchema,
         Object.fromEntries(url.searchParams)
-    );
+    ),
 
-    const stats = date
-        ? await fetchStatistics({ startDate: date, endDate: date })
-        : await fetchUserStatistics();
-    const allStats = await fetchUserStatistics();
+     stats = date
+        ? await fetchStatistics({ endDate: date, startDate: date })
+        : await fetchUserStatistics(),
+     allStats = await fetchUserStatistics(),
 
-    const filteredAttempts = await fetchQuestionHistory({
+     filteredAttempts = await fetchQuestionHistory({
         startDate: date,
         endDate: date,
         evaluation,
-        // hour,
+        // Hour,
     });
 
     return {
+        allStats,
+        filteredAttempts,
         filters: {
             date,
             evaluation,
             hour,
         },
         stats,
-        allStats,
-        filteredAttempts,
     };
 };

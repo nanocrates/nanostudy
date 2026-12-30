@@ -2,16 +2,17 @@ import { query } from "$app/server";
 import { db } from "#lib/server/db";
 import {
     basic_questions,
-    multistep_questions,
-    multistep_question_parts,
-    maths_questions,
     cloze_questions,
+    maths_questions,
+    multistep_question_parts,
+    multistep_questions,
 } from "#lib/server/db/schema";
+import type {
+    MathsQuestion} from "#lib/types/question";
 import {
     BasicQuestion,
-    Question,
     MultistepQuestion,
-    MathsQuestion,
+    Question
 } from "#lib/types/question";
 import { sql } from "drizzle-orm";
 import * as v from "valibot";
@@ -32,10 +33,10 @@ export const fetchBasicQuestionById = query(
             SELECT *
             FROM ${basic_questions}
             WHERE ${basic_questions.id} = ${questionId}
-        `);
-        const bq = basicQuestionData[0];
+        `),
+         bq = basicQuestionData[0];
         if (!bq) {
-            return null;
+            return ;
         }
 
         return new BasicQuestion(
@@ -58,10 +59,10 @@ export const fetchClozeQuestionById = query(
             SELECT *
             FROM ${cloze_questions}
             WHERE ${cloze_questions.id} = ${questionId}
-        `);
-        const bq = clozeQuestionData[0];
+        `),
+         bq = clozeQuestionData[0];
         if (!bq) {
-            return null;
+            return ;
         }
 
         return new ClozeQuestion(
@@ -83,10 +84,10 @@ export const fetchMultistepQuestionById = query(
             SELECT *
             FROM ${multistep_questions}
             WHERE ${multistep_questions.id} = ${questionId}
-        `);
-        const ms = multiStepData[0];
+        `),
+         ms = multiStepData[0];
         if (!ms) {
-            return null;
+            return ;
         }
 
         const partsData = await db.execute<
@@ -96,16 +97,16 @@ export const fetchMultistepQuestionById = query(
             FROM ${multistep_question_parts}
             WHERE ${multistep_question_parts.multistep_id} = ${questionId}
             ORDER BY ${multistep_question_parts.index} ASC
-        `);
+        `),
 
-        const stepQuestions = await Promise.all(
+         stepQuestions = await Promise.all(
             partsData.map(
-                (part: typeof multistep_question_parts.$inferSelect) =>
+                       async (part: typeof multistep_question_parts.$inferSelect) =>
                     Question.load(part.part_question_id),
             ),
-        );
+        ),
 
-        const steps = stepQuestions.filter((q): q is Question => q !== null);
+         steps = stepQuestions.filter((q): q is Question => q !== null);
 
         return new MultistepQuestion(ms.id, ms.prompt, steps);
     },
@@ -124,10 +125,10 @@ export const fetchMathsQuestionTemplateById = query(
             WHERE ${maths_questions.id} = ${questionId}
         `);
         if (!data) {
-            return null;
+            return ;
         }
 
-        let question = new MathsQuestionTemplate(
+        const question = new MathsQuestionTemplate(
             data.id,
             data.prompt,
             data.marks,
@@ -137,7 +138,7 @@ export const fetchMathsQuestionTemplateById = query(
             data.answers,
             data.hint,
             data.explanation,
-            data.marking_type || "cas",
+            data.marking_type ?? "cas",
         );
         return question;
     },
@@ -148,9 +149,9 @@ export const fetchMathsQuestionById = query(
         questionId: v.string(),
     }),
     async ({ questionId }): Promise<MathsQuestion | null> => {
-        let template = await fetchMathsQuestionTemplateById({ questionId });
+        const template = await fetchMathsQuestionTemplateById({ questionId });
         if (!template) {
-            return null;
+            return ;
         }
         return template.generate();
     },
@@ -158,7 +159,6 @@ export const fetchMathsQuestionById = query(
 
 export const fetchMultimathsQuestionById = query(
     v.object({
-        questionId: v.string(),
         generatedVariables: v.optional(
             v.array(
                 v.object({
@@ -167,6 +167,7 @@ export const fetchMultimathsQuestionById = query(
                 }),
             ),
         ),
+        questionId: v.string(),
     }),
     fetchMultimathsQuestionByIdHandle,
 );

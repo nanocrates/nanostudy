@@ -1,6 +1,6 @@
 import {compare, hash} from "bcrypt";
 
-const SALT_DEPTH: number = 11;
+const SALT_DEPTH = 11;
 
 // Bcrypt automatically handles salting - this is secure.
 export async function hashPassword(password: string): Promise<string> {

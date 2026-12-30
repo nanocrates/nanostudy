@@ -7,11 +7,11 @@
         lesson: Lesson | null;
         results: QuestionAttempt[];
     }
-    let { lesson = null, results }: Props = $props();
+    let { lesson = undefined, results }: Props = $props(),
 
-    let correctCount = $derived(results.reduce((count, result) => count + result.marksAwarded, 0));
-    let totalMarks = $derived(results.reduce((total, result) => total + result.question.marks, 0));
-    let correctPercentage = $derived(Math.round((correctCount / totalMarks) * 100));
+     correctCount = $derived(results.reduce((count, result) => count + result.marksAwarded, 0)),
+     totalMarks = $derived(results.reduce((total, result) => total + result.question.marks, 0)),
+     correctPercentage = $derived(Math.round((correctCount / totalMarks) * 100));
 </script>
 
 <div class="main-content">

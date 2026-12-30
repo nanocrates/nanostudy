@@ -1,12 +1,12 @@
 import { db } from "#lib/server/db";
 import {
-    multimaths_questions,
-    multimaths_question_parts,
     maths_questions,
+    multimaths_question_parts,
+    multimaths_questions,
 } from "#lib/server/db/schema";
-import { Question, Answer } from "#lib/types/question";
-import { sql, type AnyColumn } from "drizzle-orm";
-import { evaluateDerivedVariable, MathsQuestionTemplate } from "#lib/generator";
+import { Question } from "#lib/types/question";
+import { type AnyColumn, sql } from "drizzle-orm";
+import { MathsQuestionTemplate, evaluateDerivedVariable } from "#lib/generator";
 import { MultimathsQuestion } from "#lib/types/question/multimaths";
 import type { GeneratedVariable } from "#lib/types/question/maths";
 import { QuestionAttempt } from "#lib/types/question/index.ts";
@@ -24,10 +24,10 @@ export const fetchMathsQuestionTemplateById = async ({
         WHERE ${maths_questions.id} = ${questionId}
     `);
     if (!data) {
-        return null;
+        return ;
     }
 
-    let question = new MathsQuestionTemplate(
+    const question = new MathsQuestionTemplate(
         data.id,
         data.prompt,
         data.marks,
@@ -37,7 +37,7 @@ export const fetchMathsQuestionTemplateById = async ({
         data.answers,
         data.hint,
         data.explanation,
-        data.marking_type || "cas",
+        data.marking_type ?? "cas",
     );
     return question;
 };
@@ -57,10 +57,10 @@ export const fetchMultimathsQuestionByIdHandle = async ({
           WHERE ${multimaths_questions.id} = ${questionId}
     `);
     if (!multimathsData) {
-        return null;
+        return ;
     }
 
-    let rootTemplate = new MathsQuestionTemplate(
+    const rootTemplate = new MathsQuestionTemplate(
         multimathsData.id,
         multimathsData.prompt,
         0,
@@ -68,11 +68,11 @@ export const fetchMultimathsQuestionByIdHandle = async ({
         multimathsData.derived,
         multimathsData.constraints,
         [],
-        null,
-        null,
-    );
+        undefined,
+        undefined,
+    ),
 
-    const partsData = await db.execute<
+     partsData = await db.execute<
         typeof multimaths_question_parts.$inferSelect
     >(sql`
         SELECT *
@@ -81,9 +81,9 @@ export const fetchMultimathsQuestionByIdHandle = async ({
         ORDER BY ${multimaths_question_parts.index} ASC
     `);
 
-    for (let attempt = 0; attempt < 20; attempt++) {
-        let rootQuestion: Question<Answer>;
-        let stepQuestions: Question<Answer>[];
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+        let rootQuestion: Question,
+         stepQuestions: Question[];
         try {
             let variables: GeneratedVariable[];
             if (generatedVariables && generatedVariables.length > 0) {
@@ -96,14 +96,14 @@ export const fetchMultimathsQuestionByIdHandle = async ({
             stepQuestions = await Promise.all(
                 partsData.map(async (part) => {
                     let stepVariables: GeneratedVariable[] = [...variables];
-                    for (let [newVarName, expression] of Object.entries(
+                    for (const [newVarName, expression] of Object.entries(
                         part.variable_mapping,
                     )) {
-                        let derivedVariable = {
+                        const derivedVariable = {
+                            expression,
                             name: newVarName,
-                            expression: expression,
-                        };
-                        let generatedVariable = evaluateDerivedVariable(
+                        },
+                         generatedVariable = evaluateDerivedVariable(
                             derivedVariable,
                             variables,
                         );
@@ -118,8 +118,8 @@ export const fetchMultimathsQuestionByIdHandle = async ({
                     });
                     if (!template) {
                         template = await fetchMultimathsQuestionByIdHandle({
-                            questionId: part.part_question_id,
                             generatedVariables: stepVariables,
+                            questionId: part.part_question_id,
                         });
                         if (!template) {
                             throw new SyntaxError(
@@ -145,7 +145,7 @@ export const fetchMultimathsQuestionByIdHandle = async ({
             // Is there an actual problem with the question template?
             if (error instanceof SyntaxError) {
                 throw new SyntaxError(
-                    `Syntax error in derived variable expression for multimaths question ${questionId}: ${error.message}`,
+                    `Syntax error in derived variable expression for multimaths question ${questionId}: ${error.message}`, { cause: error },
                 );
             }
             // Otherwise, try again with different generated variables, in case the first attempt failed due to invalid derived variable values.
@@ -168,8 +168,8 @@ export const fetchMultimathsQuestionByIdHandle = async ({
 const parseJsonQuestionAttempt = async (
     questionAttempt: string,
 ): Promise<QuestionAttempt> => {
-    const parsed = JSON.parse(questionAttempt);
-    const question = await Question.load(parsed.question_id);
+    const parsed = JSON.parse(questionAttempt),
+     question = await Question.load(parsed.question_id);
     if (!question) {
         throw new Error("Question not found");
     }
@@ -180,11 +180,11 @@ const parseJsonQuestionAttempt = async (
     );
     if (parsed.steps && parsed.steps.length > 0) {
         attempt.steps = await Promise.all(
-            parsed.steps.map(async (step: any) => {
-                return await parseJsonQuestionAttempt(JSON.stringify(step));
-            }),
+            parsed.steps.map(      async (step: any) => 
+                parseJsonQuestionAttempt(JSON.stringify(step))
+            ),
         );
-        console.log(attempt.steps);
+        
     }
     return attempt;
 };
@@ -198,12 +198,12 @@ export const readQuestionAttemptRow = async (
         steps: any;
     },
 ): Promise<QuestionAttempt | null> => {
-    let steps: QuestionAttempt[] | undefined = undefined;
+    let steps: QuestionAttempt[] | undefined;
     if (row.steps && row.steps.length > 0) {
         steps = await Promise.all(
-            row.steps.map(async (step: any) => {
-                return await parseJsonQuestionAttempt(JSON.stringify(step));
-            }),
+            row.steps.map(      async (step: any) => 
+                parseJsonQuestionAttempt(JSON.stringify(step))
+            ),
         );
     }
     return new QuestionAttempt(

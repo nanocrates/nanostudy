@@ -5,7 +5,7 @@
     import { createTooltip } from './tooltip.svelte';
     import type { LabelledValue, LegendItem } from './types';
 
-    type LinePoint = { label: string; value: number | null };
+    interface LinePoint { label: string; value: number | null }
 
     let {
         bars,
@@ -37,34 +37,34 @@
         formatLineTooltip?: (point: LinePoint) => string;
     } = $props();
 
-    const tooltip = createTooltip();
+    const tooltip = createTooltip(),
 
-    const chart = $derived.by(() => {
-        const max = Math.max(...bars.map((b) => b.value), 1);
-        const lineValues = line.map((p) => p.value).filter((v): v is number => v !== null);
-        const hasLine = line.length > 0;
-        const resolvedLineMax = lineMax ?? Math.max(...lineValues, 1);
-        const count = Math.max(line.length, 1);
+     chart = $derived.by(() => {
+        const max = Math.max(...bars.map((b) => b.value), 1),
+         lineValues = line.map((p) => p.value).filter((v): v is number => v !== null),
+         hasLine = line.length > 0,
+         resolvedLineMax = lineMax ?? Math.max(...lineValues, 1),
+         count = Math.max(line.length, 1),
 
-        const dots = line.flatMap((p, i) => {
-            if (p.value === null) return [];
-            const x = ((i + 0.5) / count) * 100;
-            const y = (p.value / resolvedLineMax) * 100;
+         dots = line.flatMap((p, i) => {
+            if (p.value === null) {return [];}
+            const x = ((i + 0.5) / count) * 100,
+             y = (p.value / resolvedLineMax) * 100;
             return [{ ...p, x, y }];
-        });
+        }),
 
-        const path = dots
+         path = dots
             .map((d, i) => `${i === 0 ? 'M' : 'L'} ${d.x} ${100 - d.y}`)
             .join(' ');
 
         return {
-            items: bars.map((b) => ({ ...b, pct: (b.value / max) * 100 })),
-            yTicks: niceTicks(max, 2),
-            yRightTicks: hasLine ? niceTicks(resolvedLineMax, 2) : [],
-            xTicks: bars.map((b) => b.label.slice(0, 2)),
-            hasLine,
             dots,
-            path
+            hasLine,
+            items: bars.map((b) => ({ ...b, pct: (b.value / max) * 100 })),
+            path,
+            xTicks: bars.map((b) => b.label.slice(0, 2)),
+            yRightTicks: hasLine ? niceTicks(resolvedLineMax, 2) : [],
+            yTicks: niceTicks(max, 2)
         };
     });
 </script>

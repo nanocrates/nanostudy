@@ -1,14 +1,14 @@
 <script>
     import { marked } from 'marked';
 
-    let { children } = $props();
-    let container = $state();
+    let { children } = $props(),
+     container = $state();
 
     function processMarkdown(target) {
-        if (!target) return;
+        if (!target) {return;}
 
-        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-        const nodesToProcess = [];
+        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT),
+         nodesToProcess = [];
         let node;
 
         while ((node = walker.nextNode())) {
@@ -24,20 +24,20 @@
 
         for (const textNode of nodesToProcess) {
             const parent = textNode.parentNode;
-            if (!parent) continue;
+            if (!parent) {continue;}
 
             const span = document.createElement('span');
             span.className = 'markdown-rendered-block';
             span.style.display = 'inline';
             span.innerHTML = marked.parse(textNode.nodeValue);
 
-            parent.insertBefore(span, textNode);
+            textNode.before(span);
             textNode.nodeValue = '';
         }
     }
 
     $effect(() => {
-        if (!container) return;
+        if (!container) {return;}
 
         processMarkdown(container);
 

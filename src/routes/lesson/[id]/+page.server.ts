@@ -12,12 +12,12 @@ export const load: PageServerLoad = async ({ params }) => {
         );
     }
 
-    let prerequisites = await lesson.prerequisites();
-    let questions = await lesson.questions();
+    const prerequisites = await lesson.prerequisites(),
+     questions = await lesson.questions();
 
     return {
         lesson,
-        questions,
         prerequisites,
+        questions,
     };
 };

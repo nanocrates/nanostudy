@@ -1,16 +1,16 @@
-import {User} from "#lib/types/user.ts";
+import type {User} from "#lib/types/user.ts";
 import {getRequestEvent} from "$app/server";
 import {redirect} from "@sveltejs/kit";
 
 export function getUser(): User | null {
-    const {locals} = getRequestEvent();
-    const user = locals.user;
-    if (!user) return null;
+    const {locals} = getRequestEvent(),
+     {user} = locals;
+    if (!user) {return ;}
     return user;
 }
 
 export function requireLogin(): User {
     const user = getUser();
-    if (!user) redirect(303, "/login");
+    if (!user) {redirect(303, "/login");}
     return user;
 }

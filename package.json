@@ -8,8 +8,8 @@
         "build": "vite build",
         "preview": "vite preview",
         "prepare": "svelte-kit sync || echo ''",
-        "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-        "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+        "check": "bunx svelte-kit sync && bunx oxlint && bunx svelte-check --tsconfig ./tsconfig.json",
+        "lint:fix": "bunx svelte-kit sync && bunx oxlint --fix --fix-suggestions",
         "sync-content": "bun run scripts/sync-content.ts",
         "validate-content": "bun run scripts/validate-content.ts",
         "editor": "bun run scripts/editor.tsx"
@@ -25,9 +25,13 @@
         "svelte-check": "^4.8.1",
         "typescript": "^6.0.3",
         "vite": "^8.4.4",
+
         "@types/react": "^18.3.12",
         "ink": "^5.0.1",
-        "react": "^18.3.1"
+        "react": "^18.3.1",
+
+        "oxlint": "^1.100.0",
+        "oxlint-tsgolint": "^7.1.2000"
     },
     "dependencies": {
         "@cortex-js/compute-engine": "^0.178.0",

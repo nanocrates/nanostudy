@@ -2,15 +2,15 @@
     import renderMathInElement from 'katex/dist/contrib/auto-render';
     import 'katex/dist/katex.min.css';
 
-    let { children } = $props();
-    let container;
+    let { children } = $props(),
+     container;
 
     $effect(() => {
-        if (!container) return;
+        if (!container) {return;}
         renderMathInElement(container, {
             delimiters: [
-                { left: '$$', right: '$$', display: true },
-                { left: '$', right: '$', display: false },
+                { display: true, left: '$$', right: '$$' },
+                { display: false, left: '$', right: '$' },
             ],
             throwOnError: false,
         });

@@ -1,14 +1,14 @@
 import {
     fetchCourseById,
-    fetchLessonsByCourseId,
-    fetchLessonsByCourseIdAndTopicId,
+    fetchCourseTopicByCourseIdAndTopicId,
     fetchCourseTopicsByCourseId,
     fetchCourses,
-    fetchCourseTopicByCourseIdAndTopicId,
+    fetchLessonsByCourseId,
+    fetchLessonsByCourseIdAndTopicId,
 } from "#lib/api/curriculum.remote";
 
 export class Course {
-    constructor(
+    public constructor(
         public id: string,
         public title: string,
         public level: string | null,
@@ -16,42 +16,42 @@ export class Course {
         public gradeScale: string | null,
     ) {}
 
-    async topics() {
-        return await fetchCourseTopicsByCourseId({ courseId: this.id });
+    public       async topics() {
+        return fetchCourseTopicsByCourseId({ courseId: this.id });
     }
 
-    async lessons() {
-        return await fetchLessonsByCourseId({ courseId: this.id });
+    public       async lessons() {
+        return fetchLessonsByCourseId({ courseId: this.id });
     }
 
-    static async load(id: string): Promise<Course> {
-        return await fetchCourseById({ courseId: id });
+    public static       async load(id: string): Promise<Course> {
+        return fetchCourseById({ courseId: id });
     }
 
-    static async all() {
-        return await fetchCourses();
+    public static       async all() {
+        return fetchCourses();
     }
 }
 
 export class CourseTopic {
-    constructor(
+    public constructor(
         public topicId: string,
         public courseId: string,
         public title: string,
         public index: number,
     ) {}
 
-    async lessons() {
-        return await fetchLessonsByCourseIdAndTopicId({
-            topicId: this.topicId,
+    public       async lessons() {
+        return fetchLessonsByCourseIdAndTopicId({
             courseId: this.courseId,
+            topicId: this.topicId,
         });
     }
 
-    static async load(topicId: string, courseId: string) {
-        return await fetchCourseTopicByCourseIdAndTopicId({
-            topicId,
+    public static       async load(topicId: string, courseId: string) {
+        return fetchCourseTopicByCourseIdAndTopicId({
             courseId,
+            topicId,
         });
     }
 }

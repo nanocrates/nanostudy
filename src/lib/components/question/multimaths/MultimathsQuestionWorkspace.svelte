@@ -8,12 +8,12 @@
 
     import { QuestionAttempt } from "#lib/types/question";
 
-    var currentStepIndex = $state(1);
-    var currentStep = $derived(question.steps[currentStepIndex-1]);
-    var answers = []
-    var currentAnswerAttempt = $state(null);
+    let currentStepIndex = $state(1),
+     currentStep = $derived(question.steps[currentStepIndex-1]),
+     answers = [],
+     currentAnswerAttempt = $state();
 
-    async function submitAnswer(attempt) {
+    function submitAnswer(attempt) {
         question.steps[currentStepIndex-1].answer = attempt.question.answer;
         currentAnswerAttempt = attempt;
         answers.push(attempt);
@@ -22,13 +22,13 @@
         }
     }
 
-    async function advanceStep() {
-        currentAnswerAttempt = null;
-        currentStepIndex++;
+    function advanceStep() {
+        currentAnswerAttempt = undefined;
+        currentStepIndex += 1;
     }
 
-    async function finishQuestion() {
-        question.answer = answers[answers.length - 1].question.answer;
+    function finishQuestion() {
+        question.answer = answers.at(-1).question.answer;
         value = new QuestionAttempt(
             question,
             answers.reduce((total, attempt) => total + attempt.marksAwarded, 0),

@@ -1,21 +1,21 @@
 import { fetchUserStatistics } from "#lib/api/statistics.remote.ts";
 
 export class UserStatistics {
-    questionsAnswered: number;
-    questionsCorrect: number;
-    questionsIncorrect: number;
-    currentStreak: number;
-    longestStreak: number;
-    marksAwarded: number;
-    marksLost: number;
-    marksAnswered: number;
-    dailyMarks: { date: string; value: number }[];
-    dailyAccuracy: { date: string; value: number }[];
-    hourlyMarks: { label: string; value: number }[];
-    hourlyAccuracy: { label: string; value: number }[];
-    percentageCorrect: number;
+    public questionsAnswered: number;
+    public questionsCorrect: number;
+    public questionsIncorrect: number;
+    public currentStreak: number;
+    public longestStreak: number;
+    public marksAwarded: number;
+    public marksLost: number;
+    public marksAnswered: number;
+    public dailyMarks: { date: string; value: number }[];
+    public dailyAccuracy: { date: string; value: number }[];
+    public hourlyMarks: { label: string; value: number }[];
+    public hourlyAccuracy: { label: string; value: number }[];
+    public percentageCorrect: number;
 
-    static async load(): Promise<UserStatistics> {
-        return await fetchUserStatistics();
+    public static       async load(): Promise<UserStatistics> {
+        return fetchUserStatistics();
     }
 }

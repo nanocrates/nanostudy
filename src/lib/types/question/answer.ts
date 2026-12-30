@@ -8,26 +8,26 @@ export abstract class Answer {
 }
 
 export class QuestionAttempt {
-    constructor(
+    public constructor(
         public question: Question,
         public marksAwarded: number,
         public studentAnswer: string | undefined,
-        public steps: QuestionAttempt[] | undefined = undefined,
+        public steps?: QuestionAttempt[] | undefined,
     ) {}
 
-    serialise(): any {
+    public serialise(): any {
         return {
-            questionId: this.question.id,
             marks: this.marksAwarded,
             max_marks: this.question.marks,
-            studentAnswer: this.studentAnswer,
+            questionId: this.question.id,
             steps: this.steps?.map((step) => step.serialise()),
+            studentAnswer: this.studentAnswer,
         };
     }
 }
 
 export class TestAttempt {
-    constructor(
+    public constructor(
         public lessonId: string,
         public marksAwarded: number,
         public maxMarks: number,

@@ -1,59 +1,59 @@
-import { QuestionAttempt } from "#lib/types/question";
+import type { QuestionAttempt } from "#lib/types/question";
 import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { review_schedule } from "../db/schema";
-import { DefaultScheduler, Rating, type DefaultSchedulerCard } from "ts-fsrs";
+import { DefaultScheduler, type DefaultSchedulerCard, Rating } from "ts-fsrs";
 import { col } from "../db/query";
 import { getNow } from "#lib/common/clock";
 
 /** The scheduler instance used to calculate FSRS information and the next review date for a question. */
 const scheduler = await DefaultScheduler({
     desiredRetention: 0.85,
-    learningSteps: ["1m"],
-    relearningSteps: ["1m"],
-    maximumInterval: 90,
     enableFuzz: true,
+    learningSteps: ["1m"],
+    maximumInterval: 90,
+    relearningSteps: ["1m"],
 });
 
 export const recordQuestionReview = async (
     userId: number,
     attempt: QuestionAttempt,
 ) => {
-    const existingData = (
+    const [existingData] = 
         await db.execute<typeof review_schedule.$inferSelect>(sql`
         SELECT *
         FROM ${review_schedule}
         WHERE ${review_schedule.user_id} = ${userId}
             AND ${review_schedule.question_id} = ${attempt.question.id}
     `)
-    )[0];
+    ,
 
-    const currentCard: DefaultSchedulerCard = existingData
+     currentCard: DefaultSchedulerCard = existingData
         ? {
               cardId: attempt.question.id,
+              difficulty: existingData.difficulty,
               dueAt: new Date(existingData.due),
+              lapses: existingData.lapses,
               lastReviewAt: existingData.last_review_at
                   ? new Date(existingData.last_review_at)
-                  : null,
-              stability: existingData.stability,
-              stabilityFast: existingData.stability_fast,
-              difficulty: existingData.difficulty,
-              scheduledDays: existingData.scheduled_days,
+                  : undefined,
               learningStep: existingData.learning_step,
               reps: existingData.reps,
-              lapses: existingData.lapses,
-              state: existingData.state as DefaultSchedulerCard["state"],
               scheduleStatus:
                   existingData.schedule_status as DefaultSchedulerCard["scheduleStatus"],
+              scheduledDays: existingData.scheduled_days,
+              stability: existingData.stability,
+              stabilityFast: existingData.stability_fast,
+              state: existingData.state as DefaultSchedulerCard["state"],
           }
-        : scheduler.newCard({ cardId: attempt.question.id });
+        : scheduler.newCard({ cardId: attempt.question.id }),
 
-    const grade =
-        attempt.marksAwarded == attempt.question.marks
+     grade =
+        attempt.marksAwarded === attempt.question.marks
             ? Rating.Good
-            : Rating.Again;
+            : Rating.Again,
 
-    const { card: newCard } = scheduler.review({
+     { card: newCard } = scheduler.review({
         card: currentCard,
         grade,
         now: getNow(),

@@ -1,4 +1,4 @@
-import {User} from "#lib/types/user.ts";
+import type {User} from "#lib/types/user.ts";
 import {db} from "#lib/server/db";
 import {users} from "#lib/server/db/schema.ts";
 import {sql} from "drizzle-orm";

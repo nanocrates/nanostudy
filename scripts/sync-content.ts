@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { basename, extname, join, relative, resolve } from "path";
 import { config } from "dotenv";
 import { and, eq, getTableColumns, inArray, or } from "drizzle-orm";
@@ -17,27 +17,27 @@ if (!process.env.DATABASE_URL) {
     process.exit(1);
 }
 
-const client = postgres(process.env.DATABASE_URL);
-const db = drizzle({ client, schema });
+const client = postgres(process.env.DATABASE_URL),
+ db = drizzle({ client, schema }),
 
-const BATCH_SIZE = 500;
-const DEFAULT_CONTENT_DIR = "nanostudy-content/curriculum";
-const IGNORED_NAMES = new Set([
+ BATCH_SIZE = 500,
+ DEFAULT_CONTENT_DIR = "nanostudy-content/curriculum",
+ IGNORED_NAMES = new Set([
     "node_modules",
     "assets",
     "images",
     "media",
     "static",
-]);
-const QUESTION_TYPES = new Set([
+]),
+ QUESTION_TYPES = new Set([
     "basic",
     "cloze",
     "maths",
     "multistep",
     "multimaths",
-]);
+]),
 
-const TABLE_ORDER = [
+ TABLE_ORDER = [
     "courses",
     "course_topics",
     "lessons",
@@ -62,20 +62,20 @@ interface CLIOptions {
 
 function parseArgs(): CLIOptions {
     const args = process.argv.slice(2);
-    let target = DEFAULT_CONTENT_DIR;
-    let dryRun = false;
-    let noPrune = false;
+    let target = DEFAULT_CONTENT_DIR,
+     dryRun = false,
+     noPrune = false;
 
     for (const arg of args) {
-        if (arg === "--dry-run") dryRun = true;
-        else if (arg === "--no-prune") noPrune = true;
-        else if (!arg.startsWith("-")) target = arg;
+        if (arg === "--dry-run") {dryRun = true;}
+        else if (arg === "--no-prune") {noPrune = true;}
+        else if (!arg.startsWith("-")) {target = arg;}
     }
 
     return {
-        targetPath: resolve(process.cwd(), target),
         dryRun,
         noPrune,
+        targetPath: resolve(process.cwd(), target),
     };
 }
 
@@ -89,10 +89,10 @@ function isIgnored(name: string): boolean {
 
 function readJson5(filePath: string): any {
     try {
-        return JSON5.parse(readFileSync(filePath, "utf-8"));
-    } catch (err: any) {
+        return JSON5.parse(readFileSync(filePath, "utf8"));
+    } catch (error: any) {
         throw new Error(
-            `Failed to parse JSON5 at ${relative(process.cwd(), filePath)}: ${err.message}`,
+            `Failed to parse JSON5 at ${relative(process.cwd(), filePath)}: ${error.message}`,
         );
     }
 }
@@ -114,19 +114,19 @@ function humaniseSlug(slug: string): string {
 }
 
 function listVisibleEntries(dirPath: string): string[] {
-    if (!existsSync(dirPath) || !statSync(dirPath).isDirectory()) return [];
+    if (!existsSync(dirPath) || !statSync(dirPath).isDirectory()) {return [];}
     return readdirSync(dirPath)
         .filter((entry) => !isIgnored(entry))
         .sort(naturalSort);
 }
 
 function loadQuestionsFromDir(dirPath: string): any[] {
-    const entries = listVisibleEntries(dirPath);
-    const loaded: any[] = [];
+    const entries = listVisibleEntries(dirPath),
+     loaded: any[] = [];
 
     for (const entry of entries) {
-        const fullPath = join(dirPath, entry);
-        const stat = statSync(fullPath);
+        const fullPath = join(dirPath, entry),
+         stat = statSync(fullPath);
 
         if (stat.isDirectory()) {
             loaded.push(...loadQuestionsFromDir(fullPath));
@@ -151,8 +151,8 @@ function mergeOrderedCollection<T extends Record<string, any>>(
     getId: (item: T) => string,
     createFromSlug?: (slug: string) => T,
 ): T[] {
-    const result: T[] = [];
-    const seen = new Set<string>();
+    const result: T[] = [],
+     seen = new Set<string>();
 
     if (Array.isArray(orderSpec)) {
         for (const entry of orderSpec) {
@@ -173,20 +173,20 @@ function mergeOrderedCollection<T extends Record<string, any>>(
                     );
                 }
             } else if (entry && typeof entry === "object") {
-                const entryId = getId(entry as T);
-                const discovered = entryId
+                const entryId = getId(entry as T),
+                 discovered = entryId
                     ? discoveredMap.get(entryId)
-                    : undefined;
-                const merged = discovered
+                    : undefined,
+                 merged = discovered
                     ? { ...discovered, ...entry }
                     : (entry as T);
                 result.push(merged);
-                if (entryId) seen.add(entryId);
+                if (entryId) {seen.add(entryId);}
             }
         }
     }
 
-    const remainingKeys = Array.from(discoveredMap.keys())
+    const remainingKeys = [...discoveredMap.keys()]
         .filter((key) => {
             const item = discoveredMap.get(key)!;
             return !seen.has(key) && !seen.has(getId(item));
@@ -204,26 +204,26 @@ function mergeOrderedCollection<T extends Record<string, any>>(
 }
 
 function loadTopicFromDir(topicDir: string, folderName: string): any {
-    const indexPath = join(topicDir, "index.json5");
-    const topicIndex = existsSync(indexPath) ? readJson5(indexPath) : {};
-    const topicId = topicIndex.topic_id ?? topicIndex.id ?? folderName;
+    const indexPath = join(topicDir, "index.json5"),
+     topicIndex = existsSync(indexPath) ? readJson5(indexPath) : {},
+     topicId = topicIndex.topic_id ?? topicIndex.id ?? folderName,
 
-    const questions = [
+     questions = [
         ...(Array.isArray(topicIndex.questions) ? topicIndex.questions : []),
         ...loadQuestionsFromDir(join(topicDir, "questions")),
-    ];
+    ],
 
-    const discoveredLessons = new Map<string, any>();
+     discoveredLessons = new Map<string, any>();
 
     for (const entry of listVisibleEntries(topicDir)) {
-        if (entry === "index.json5" || entry === "questions") continue;
+        if (entry === "index.json5" || entry === "questions") {continue;}
         const fullPath = join(topicDir, entry);
         if (!statSync(fullPath).isFile() || extname(entry) !== ".json5")
-            continue;
+            {continue;}
 
-        const stem = basename(entry, ".json5");
-        const rawLesson = readJson5(fullPath);
-        const lessonObj = {
+        const stem = basename(entry, ".json5"),
+         rawLesson = readJson5(fullPath),
+         lessonObj = {
             id: stem,
             title: humaniseSlug(stem),
             ...rawLesson,
@@ -252,21 +252,21 @@ function loadTopicFromDir(topicDir: string, folderName: string): any {
 }
 
 function loadCourseFromDir(courseDir: string, folderName: string): any {
-    const indexPath = join(courseDir, "index.json5");
-    const courseIndex = existsSync(indexPath) ? readJson5(indexPath) : {};
-    const courseId = courseIndex.id ?? folderName;
+    const indexPath = join(courseDir, "index.json5"),
+     courseIndex = existsSync(indexPath) ? readJson5(indexPath) : {},
+     courseId = courseIndex.id ?? folderName,
 
-    const questions = [
+     questions = [
         ...(Array.isArray(courseIndex.questions) ? courseIndex.questions : []),
         ...loadQuestionsFromDir(join(courseDir, "questions")),
-    ];
+    ],
 
-    const discoveredTopics = new Map<string, any>();
+     discoveredTopics = new Map<string, any>();
 
     for (const entry of listVisibleEntries(courseDir)) {
-        if (entry === "questions") continue;
+        if (entry === "questions") {continue;}
         const fullPath = join(courseDir, entry);
-        if (!statSync(fullPath).isDirectory()) continue;
+        if (!statSync(fullPath).isDirectory()) {continue;}
 
         const topicObj = loadTopicFromDir(fullPath, entry);
         discoveredTopics.set(entry, topicObj);
@@ -299,32 +299,32 @@ function loadPayload(targetPath: string): any {
         return readJson5(targetPath);
     }
 
-    const indexPath = join(targetPath, "index.json5");
-    const rootIndex = existsSync(indexPath) ? readJson5(indexPath) : {};
+    const indexPath = join(targetPath, "index.json5"),
+     rootIndex = existsSync(indexPath) ? readJson5(indexPath) : {},
 
-    const questions = [
+     questions = [
         ...(Array.isArray(rootIndex.questions) ? rootIndex.questions : []),
         ...loadQuestionsFromDir(join(targetPath, "questions")),
-    ];
+    ],
 
-    const lessons = Array.isArray(rootIndex.lessons)
+     lessons = Array.isArray(rootIndex.lessons)
         ? [...rootIndex.lessons]
-        : [];
-    const lessonsDir = join(targetPath, "lessons");
+        : [],
+     lessonsDir = join(targetPath, "lessons");
     for (const entry of listVisibleEntries(lessonsDir)) {
         const fullPath = join(lessonsDir, entry);
         if (statSync(fullPath).isFile() && extname(entry) === ".json5") {
-            const stem = basename(entry, ".json5");
-            const rawLesson = readJson5(fullPath);
+            const stem = basename(entry, ".json5"),
+             rawLesson = readJson5(fullPath);
             lessons.push({ id: stem, title: humaniseSlug(stem), ...rawLesson });
         }
     }
 
     const discoveredCourses = new Map<string, any>();
     for (const entry of listVisibleEntries(targetPath)) {
-        if (entry === "questions" || entry === "lessons") continue;
+        if (entry === "questions" || entry === "lessons") {continue;}
         const fullPath = join(targetPath, entry);
-        if (!statSync(fullPath).isDirectory()) continue;
+        if (!statSync(fullPath).isDirectory()) {continue;}
 
         const courseObj = loadCourseFromDir(fullPath, entry);
         discoveredCourses.set(entry, courseObj);
@@ -340,15 +340,15 @@ function loadPayload(targetPath: string): any {
     );
 
     return {
-        questions,
-        lessons,
         courses,
+        lessons,
+        questions,
     };
 }
 
 function getPrimaryKeys(table: any): string[] {
-    const tableConfig = getTableConfig(table);
-    const pks = tableConfig.columns
+    const tableConfig = getTableConfig(table),
+     pks = tableConfig.columns
         .filter((c: any) => c.primary)
         .map((c: any) => c.name);
     tableConfig.primaryKeys.forEach((pk: any) => {
@@ -358,8 +358,8 @@ function getPrimaryKeys(table: any): string[] {
 }
 
 function extractRow(table: any, raw: Record<string, any>): Record<string, any> {
-    const cols = getTableColumns(table);
-    const row: Record<string, any> = {};
+    const cols = getTableColumns(table),
+     row: Record<string, any> = {};
 
     for (const [key, col] of Object.entries(cols) as [string, any][]) {
         const rawVal = raw[key];
@@ -388,9 +388,9 @@ function extractRow(table: any, raw: Record<string, any>): Record<string, any> {
 
 function canonicalHash(obj: unknown): string {
     const stringifyDeterministic = (val: any): string => {
-        if (val === null || typeof val !== "object") return JSON.stringify(val);
+        if (val === null || typeof val !== "object") {return JSON.stringify(val);}
         if (Array.isArray(val))
-            return `[${val.map(stringifyDeterministic).join(",")}]`;
+            {return `[${val.map(stringifyDeterministic).join(",")}]`;}
         const sortedKeys = Object.keys(val).sort();
         return `{${sortedKeys.map((k) => `${JSON.stringify(k)}:${stringifyDeterministic(val[k])}`).join(",")}}`;
     };
@@ -402,16 +402,16 @@ function canonicalHash(obj: unknown): string {
 const stores = new Map<
     TableName,
     Map<string, { row: Record<string, any>; hash: string }>
->();
-const registeredQuestionIds = new Set<string>();
-const referencedQuestionIds = new Set<string>();
-const registeredLessonIds = new Set<string>();
-const referencedLessonIds = new Set<string>();
+>(),
+ registeredQuestionIds = new Set<string>(),
+ referencedQuestionIds = new Set<string>(),
+ registeredLessonIds = new Set<string>(),
+ referencedLessonIds = new Set<string>();
 
 function save(tableName: TableName, raw: Record<string, any>) {
-    const table = schema[tableName] as any;
-    const row = extractRow(table, raw);
-    const pks = getPrimaryKeys(table);
+    const table = schema[tableName] as any,
+     row = extractRow(table, raw),
+     pks = getPrimaryKeys(table);
 
     for (const pk of pks) {
         if (row[pk] === null || row[pk] === undefined || row[pk] === "") {
@@ -421,20 +421,20 @@ function save(tableName: TableName, raw: Record<string, any>) {
         }
     }
 
-    const key = pks.map((pk) => String(row[pk])).join(":::");
-    const hash = canonicalHash(row);
+    const key = pks.map((pk) => String(row[pk])).join(":::"),
+     hash = canonicalHash(row);
 
-    if (!stores.has(tableName)) stores.set(tableName, new Map());
-    const tableStore = stores.get(tableName)!;
+    if (!stores.has(tableName)) {stores.set(tableName, new Map());}
+    const tableStore = stores.get(tableName)!,
 
-    const existing = tableStore.get(key);
+     existing = tableStore.get(key);
     if (existing && existing.hash !== hash) {
         throw new Error(
             `Conflicting duplicate definitions for "${tableName}" (${key}).`,
         );
     }
 
-    tableStore.set(key, { row, hash });
+    tableStore.set(key, { hash, row });
 }
 
 function processQuestion(q: any, context = "root"): string {
@@ -475,8 +475,8 @@ function processQuestion(q: any, context = "root"): string {
         }
 
         q.parts.forEach((part: any, partIdx: number) => {
-            let partQuestionId: string;
-            let variableMapping: any = undefined;
+            let partQuestionId: string,
+             variableMapping: any;
 
             if (typeof part === "string") {
                 partQuestionId = part;
@@ -540,9 +540,9 @@ function processLesson(
         if (courseId && topicId) {
             save("topic_lessons", {
                 course_id: courseId,
-                topic_id: topicId,
-                lesson_id: lesson,
                 index: topicLessonIndex,
+                lesson_id: lesson,
+                topic_id: topicId,
             });
         }
         return lesson;
@@ -561,19 +561,19 @@ function processLesson(
     if (courseId && topicId) {
         save("topic_lessons", {
             course_id: courseId,
-            topic_id: topicId,
-            lesson_id: lesson.id,
             index: lesson.index !== undefined ? lesson.index : topicLessonIndex,
+            lesson_id: lesson.id,
+            topic_id: topicId,
         });
     }
 
     lesson.questions?.forEach((q: any, qIdx: number) => {
         const qId = processQuestion(q, `lesson:${lesson.id}`);
         save("lesson_questions", {
-            lesson_id: lesson.id,
-            question_id: qId,
             index:
                 typeof q === "object" && q.index !== undefined ? q.index : qIdx,
+            lesson_id: lesson.id,
+            question_id: qId,
         });
     });
 
@@ -591,9 +591,9 @@ function processTopic(topic: any, courseId: string, topicIndex: number) {
 
     save("course_topics", {
         ...topic,
-        topic_id: topic.topic_id,
         course_id: courseId,
         index: topic.index ?? topicIndex,
+        topic_id: topic.topic_id,
     });
 
     topic.lessons?.forEach((l: any, lIdx: number) =>
@@ -610,13 +610,13 @@ function processCourse(course: any) {
         processQuestion(q, `course:${course.id}`),
     );
     save("courses", course);
-    course.topics?.forEach((t: any, tIdx: number) =>
-        processTopic(t, course.id, tIdx),
+    course.topics?.forEach((t: any, tIdx: number) =>{ 
+        processTopic(t, course.id, tIdx); },
     );
 }
 
 function validateReferences() {
-    const missingLessons = Array.from(referencedLessonIds).filter(
+    const missingLessons = [...referencedLessonIds].filter(
         (id) => !registeredLessonIds.has(id),
     );
     if (missingLessons.length > 0) {
@@ -625,7 +625,7 @@ function validateReferences() {
         );
     }
 
-    const missingQuestions = Array.from(referencedQuestionIds).filter(
+    const missingQuestions = [...referencedQuestionIds].filter(
         (id) => !registeredQuestionIds.has(id),
     );
     if (missingQuestions.length > 0) {
@@ -658,15 +658,15 @@ async function computeDiff(
     primaryKeys: string[],
     incomingItems: any[],
 ) {
-    const dbRows = await db.select().from(table);
-    const getKey = (item: any) =>
-        primaryKeys.map((pk) => String(item[pk])).join(":::");
+    const dbRows = await db.select().from(table),
+     getKey = (item: any) =>
+        primaryKeys.map((pk) => String(item[pk])).join(":::"),
 
-    const dbMap = new Map(dbRows.map((r: any) => [getKey(r), r]));
-    const incomingMap = new Map(incomingItems.map((i: any) => [getKey(i), i]));
+     dbMap = new Map(dbRows.map((r: any) => [getKey(r), r])),
+     incomingMap = new Map(incomingItems.map((i: any) => [getKey(i), i])),
 
-    const toInsert: any[] = [];
-    const toUpdate: any[] = [];
+     toInsert: any[] = [],
+     toUpdate: any[] = [];
     let skipped = 0;
 
     for (const [key, incomingItem] of incomingMap.entries()) {
@@ -674,17 +674,17 @@ async function computeDiff(
         if (!existing) {
             toInsert.push(incomingItem);
         } else if (
-            canonicalHash(existing) !==
+            canonicalHash(existing) ===
             canonicalHash({ ...existing, ...incomingItem })
         ) {
-            toUpdate.push(incomingItem);
-        } else {
             skipped++;
+        } else {
+            toUpdate.push(incomingItem);
         }
     }
 
     const toDelete = dbRows.filter((r: any) => !incomingMap.has(getKey(r)));
-    return { toInsert, toUpdate, toDelete, skipped };
+    return { skipped, toDelete, toInsert, toUpdate };
 }
 
 async function applyUpserts(
@@ -718,11 +718,11 @@ async function applyDeletions(
     primaryKeys: string[],
     toDelete: any[],
 ) {
-    if (toDelete.length === 0) return;
+    if (toDelete.length === 0) {return;}
 
     if (primaryKeys.length === 1) {
-        const pk = primaryKeys[0];
-        const deleteIds = toDelete.map((item) => item[pk]);
+        const pk = primaryKeys[0],
+         deleteIds = toDelete.map((item) => item[pk]);
         for (let i = 0; i < deleteIds.length; i += BATCH_SIZE) {
             await tx
                 .delete(table)
@@ -730,8 +730,8 @@ async function applyDeletions(
         }
     } else {
         for (let i = 0; i < toDelete.length; i += BATCH_SIZE) {
-            const chunk = toDelete.slice(i, i + BATCH_SIZE);
-            const conditions = chunk.map((item) =>
+            const chunk = toDelete.slice(i, i + BATCH_SIZE),
+             conditions = chunk.map((item) =>
                 and(...primaryKeys.map((pk) => eq(table[pk], item[pk]))),
             );
             await tx.delete(table).where(or(...conditions));
@@ -744,8 +744,8 @@ async function applyDeletions(
 }
 
 async function runSync() {
-    const startTime = Date.now();
-    const options = parseArgs();
+    const startTime = Date.now(),
+     options = parseArgs();
 
     console.log(`Loading content from ${options.targetPath}...`);
     const payload = loadPayload(options.targetPath);
@@ -760,13 +760,11 @@ async function runSync() {
     let totalChanges = 0;
 
     for (const tableName of TABLE_ORDER) {
-        const table = schema[tableName];
-        const primaryKeys = getPrimaryKeys(table);
-        const incomingItems = Array.from(
-            stores.get(tableName)?.values() || [],
-        ).map((v) => v.row);
+        const table = schema[tableName],
+         primaryKeys = getPrimaryKeys(table),
+         incomingItems = [...stores.get(tableName)?.values() || []].map((v) => v.row),
 
-        const diff = await computeDiff(table, primaryKeys, incomingItems);
+         diff = await computeDiff(table, primaryKeys, incomingItems);
         diffs.set(tableName, diff);
 
         const pruneCount = options.noPrune ? 0 : diff.toDelete.length;
@@ -797,9 +795,9 @@ async function runSync() {
     await db.transaction(async (tx) => {
         console.log("\nApplying insertions and updates (Top-Down)...");
         for (const tableName of TABLE_ORDER) {
-            const table = schema[tableName];
-            const primaryKeys = getPrimaryKeys(table);
-            const { toInsert, toUpdate } = diffs.get(tableName)!;
+            const table = schema[tableName],
+             primaryKeys = getPrimaryKeys(table),
+             { toInsert, toUpdate } = diffs.get(tableName)!;
             await applyUpserts(
                 tx,
                 tableName,
@@ -813,9 +811,9 @@ async function runSync() {
         if (!options.noPrune) {
             console.log("\nPruning removed entities (Bottom-Up)...");
             for (const tableName of [...TABLE_ORDER].reverse()) {
-                const table = schema[tableName];
-                const primaryKeys = getPrimaryKeys(table);
-                const { toDelete } = diffs.get(tableName)!;
+                const table = schema[tableName],
+                 primaryKeys = getPrimaryKeys(table),
+                 { toDelete } = diffs.get(tableName)!;
                 await applyDeletions(
                     tx,
                     tableName,
@@ -833,8 +831,8 @@ async function runSync() {
     await client.end();
 }
 
-runSync().catch(async (err) => {
-    console.error("\nSync failed:", err instanceof Error ? err.message : err);
+runSync().catch(async (error) => {
+    console.error("\nSync failed:", error instanceof Error ? error.message : error);
     await client.end();
     process.exit(1);
 });

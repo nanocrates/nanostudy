@@ -4,15 +4,15 @@ import { Answer } from "#lib/types/question/answer";
 import { evaluate, number, round } from "mathjs";
 import { parseTex } from "#lib/generator/simplify";
 
-export type GeneratedVariable = {
+export interface GeneratedVariable {
     name: string;
     value: string;
-};
+}
 
 export class MathsQuestion extends Question<MathsAnswer> {
-    readonly type: string = "maths";
+    public readonly type: string = "maths";
 
-    constructor(
+    public constructor(
         id: string,
         prompt: string,
         marks: number,
@@ -21,13 +21,13 @@ export class MathsQuestion extends Question<MathsAnswer> {
         super(id, prompt, marks, answer);
     }
 
-    static async load(id: string): Promise<MathsQuestion | null> {
-        return await fetchMathsQuestionById({ questionId: id });
+    public static       async load(id: string): Promise<MathsQuestion | null> {
+        return fetchMathsQuestionById({ questionId: id });
     }
 }
 
 export class MathsAnswer extends Answer {
-    constructor(
+    public constructor(
         public validAnswers: string[],
         public mathsHint: string | null,
         public mathsExplanation: string | null,
@@ -41,10 +41,10 @@ export class MathsAnswer extends Answer {
         if (this.markingType === "approx") {
             displayAnswer = round(evaluate(displayAnswer), 2)
                 .toString()
-                .replace(/\.0+$/, ""); // remove trailing zeros;
+                .replace(/\.0+$/, ""); // Remove trailing zeros;
         }
-        displayAnswer = displayAnswer.replace("*", "\\times");
-        return "$" + displayAnswer + "$";
+        displayAnswer = displayAnswer.replace("*", String.raw`\times`);
+        return `$${  displayAnswer  }$`;
     }
 
     public hint(): string | null {
@@ -57,13 +57,13 @@ export class MathsAnswer extends Answer {
 
     public awardMarks(studentAnswer: string, maxMarks: number): number {
         if (studentAnswer.startsWith("$") && studentAnswer.endsWith("$")) {
-            studentAnswer = studentAnswer.slice(1, -1); // remove $ signs
+            studentAnswer = studentAnswer.slice(1, -1); // Remove $ signs
         }
-        if (this.markingType == "cas") {
+        if (this.markingType === "cas") {
             return this.isCorrectCas(studentAnswer) ? maxMarks : 0;
-        } else if (this.markingType == "identity") {
+        } else if (this.markingType === "identity") {
             return this.isCorrectCas(studentAnswer, false) ? maxMarks : 0;
-        } else if (this.markingType == "approx") {
+        } else if (this.markingType === "approx") {
             return this.isValidApprox(studentAnswer) ? maxMarks : 0;
         }
         throw new Error(`Unknown marking type: ${this.markingType}`);
@@ -71,45 +71,42 @@ export class MathsAnswer extends Answer {
 
     public isCorrectCas(
         studentAnswer: string,
-        requireForm: boolean = true,
+        requireForm = true,
     ): boolean {
         const studentExpr = parseTex(studentAnswer);
-        if (studentExpr == undefined) {
-            console.log(
-                "Failed to parse student answer, their raw latex answer was",
-                studentAnswer,
-            );
-            return false; // if it doesn't even parse, it can't be right.
+        if (studentExpr === undefined) {
+            
+            return false; // If it doesn't even parse, it can't be right.
         }
         for (const validAnswer of this.validAnswers) {
-            let validExpr = parseTex(validAnswer);
-            if (!requireForm) {
+            const validExpr = parseTex(validAnswer);
+            if (requireForm) {
+                const formResult = studentExpr.isSame(validExpr);
+                if (formResult) {return true;}
+            } else {
                 const identityResult =
                     studentExpr.isIdenticallyEqual(validExpr);
-                if (identityResult) return true;
-            } else {
-                const formResult = studentExpr.isSame(validExpr);
-                if (formResult) return true;
+                if (identityResult) {return true;}
             }
         }
         return false;
     }
 
     public isValidApprox(studentAnswer: string): boolean {
-        const studentStr = String(studentAnswer).trim();
-        if (!studentStr) return false;
+        const studentStr = studentAnswer.trim();
+        if (!studentStr) {return false;}
 
         let studentNum: number;
         try {
-            studentNum = number(studentStr) as number;
-        } catch (e) {
-            return false; // they didn't even type a number, so it's definitely wrong
+            studentNum = number(studentStr);
+        } catch {
+            return false; // They didn't even type a number, so it's definitely wrong
         }
-        const decimalPart = studentStr.split(".")[1];
-        const precision = decimalPart ? decimalPart.length : 0;
+        const decimalPart = studentStr.split(".")[1],
+         precision = decimalPart ? decimalPart.length : 0;
 
-        for (let exactAnswer of this.validAnswers) {
-            const exactNum = number(String(exactAnswer)) as number;
+        for (const exactAnswer of this.validAnswers) {
+            const exactNum = number(exactAnswer);
             if (studentNum === round(exactNum, precision)) {
                 return true;
             }

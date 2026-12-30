@@ -7,8 +7,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     if (sessionId) {
         event.locals.user = await fetchUserFromSession(sessionId);
     } else {
-        event.locals.user = null;
+        event.locals.user = undefined;
     }
 
-    return await resolve(event);
+    return resolve(event);
 };

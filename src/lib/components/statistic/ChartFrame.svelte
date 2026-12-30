@@ -6,7 +6,7 @@
 
     let {
         title,
-        tooltip = null,
+        tooltip = undefined,
         legend = [],
         onmouseleave,
         children

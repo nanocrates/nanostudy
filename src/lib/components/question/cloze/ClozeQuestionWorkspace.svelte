@@ -1,11 +1,11 @@
 <script lang="ts">
     import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 
-    let { question, value = $bindable() } = $props();
+    let { question, value = $bindable() } = $props(),
 
-    let parts = $derived(question.prompt.split("[[]]"));
+     parts = $derived(question.prompt.split("[[]]")),
 
-    let answers = $state<string[]>([]);
+     answers = $state<string[]>([]);
 
     $effect(() => {
         answers = Array(Math.max(0, parts.length - 1)).fill("");

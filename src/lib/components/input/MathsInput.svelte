@@ -6,9 +6,9 @@
     value?: string;
   } & Partial<MathfieldElementAttributes>;
 
-  let { value = $bindable(""), ...rest }: Props = $props();
+  let { value = $bindable(""), ...rest }: Props = $props(),
 
-  let raw = $derived(value.replace(/^\$|\$$/g, ""));
+   raw = $derived(value.replaceAll(/^\$|\$$/g, ""));
 </script>
 
 <math-field

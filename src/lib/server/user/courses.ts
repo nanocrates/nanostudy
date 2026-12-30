@@ -13,7 +13,7 @@ export async function fetchCoursesByUserId(
                  JOIN ${user_courses} ON ${courses.id} = ${user_courses.course_id}
         WHERE ${col(user_courses.user_id)} = ${userId}
     `);
-    console.log(data);
+    
     return data.map((row) => new Course(
         row.id,
         row.title,

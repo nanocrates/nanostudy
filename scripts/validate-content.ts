@@ -1,17 +1,17 @@
-// scripts/validate-content.ts
+// Scripts/validate-content.ts
 import { createServer } from "vite";
 import type { MathsQuestionTemplate } from "../src/lib/generator";
 
 const vite = await createServer({
-    server: { middlewareMode: true },
     appType: "custom",
-});
+    server: { middlewareMode: true },
+}),
 
-const { db } = await vite.ssrLoadModule("/src/lib/server/db");
-const { maths_questions, multimaths_questions } = await vite.ssrLoadModule(
+ { db } = await vite.ssrLoadModule("/src/lib/server/db"),
+ { maths_questions, multimaths_questions } = await vite.ssrLoadModule(
     "/src/lib/server/db/schema",
-);
-const { fetchMathsQuestionTemplateById, fetchMultimathsQuestionByIdHandle } =
+),
+ { fetchMathsQuestionTemplateById, fetchMultimathsQuestionByIdHandle } =
     await vite.ssrLoadModule("/src/lib/server/db/query");
 
 export async function getAllMathsQuestionTemplates(): Promise<
@@ -34,14 +34,14 @@ export async function getAllMathsQuestionTemplates(): Promise<
 export async function validateAllMultimathsQuestions() {
     const multimathsQuestionData = await db.select().from(multimaths_questions);
     for (const q of multimathsQuestionData) {
-        //console.log(`Validating multimaths question ID: ${q.id}`);
+        //Console.log(`Validating multimaths question ID: ${q.id}`);
         try {
             const question = await fetchMultimathsQuestionByIdHandle({
                 questionId: q.id,
             });
         } catch (error: any) {
             console.log(
-                "FAILED to validate multimaths question with id: " + q.id,
+                `FAILED to validate multimaths question with id: ${  q.id}`,
                 error.message,
             );
         }
@@ -51,12 +51,12 @@ export async function validateAllMultimathsQuestions() {
 export async function validateAllMathsQuestions() {
     const mathsQuestionTemplates = await getAllMathsQuestionTemplates();
     for (const template of mathsQuestionTemplates) {
-        //console.log(`Validating ID: ${template.id}`);
+        //Console.log(`Validating ID: ${template.id}`);
         try {
             const question = template.generate();
         } catch (error: any) {
             console.log(
-                "FAILED to validate question template with id: " + template.id,
+                `FAILED to validate question template with id: ${  template.id}`,
                 error.message,
             );
         }

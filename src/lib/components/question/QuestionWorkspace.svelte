@@ -14,21 +14,21 @@
         submit: (value: string | QuestionAttempt) => void;
     }
 
-    let { question, submit }: Props = $props();
+    let { question, submit }: Props = $props(),
 
-    let value: string | QuestionAttempt | null = $state("")
-    let canSubmit = $derived(question.type !== "multistep" && question.type !== "multimaths" || value);
+     value: string | QuestionAttempt | null = $state(""),
+     canSubmit = $derived(question.type !== "multistep" && question.type !== "multimaths" || value);
 
     function handleKeydown(event) {
-        if (!canSubmit) return;
+        if (!canSubmit) {return;}
         if (event.key === 'Enter') {
             event.preventDefault();
             submitAnswer();
         }
     }
 
-    async function submitAnswer() {
-        if (!canSubmit) return;
+    function submitAnswer() {
+        if (!canSubmit) {return;}
         let result: QuestionAttempt;
         if (value instanceof QuestionAttempt) {
             result = value;
@@ -39,7 +39,7 @@
         submitCheckedAnswer(result);
     }
 
-    async function submitCheckedAnswer(answer: QuestionAttempt) {
+    function submitCheckedAnswer(answer: QuestionAttempt) {
         submit(answer);
     }
 </script>

@@ -1,25 +1,25 @@
 <script lang="ts">
-    let { questionIds, lesson = null, hideMetadata = false } = $props();
+    let { questionIds, lesson = undefined, hideMetadata = false } = $props();
 
     import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
     import TestCompletionSummary from "#lib/components/test/TestCompletionSummary.svelte";
     import { getQuestion } from "#lib/api/question.remote.ts";
-    import { logTestQuestion, logTest } from "#lib/api/statistics.remote.ts";
+    import { logTest, logTestQuestion } from "#lib/api/statistics.remote.ts";
     import { QuestionAttempt, TestAttempt } from "#lib/types/question/answer.ts";
 
-    let currentQuestionNumber = $state(1);
-    let currentQuestionId = $derived(questionIds[currentQuestionNumber - 1]);
-    let currentQuestion = $state(null);
+    let currentQuestionNumber = $state(1),
+     currentQuestionId = $derived(questionIds[currentQuestionNumber - 1]),
+     currentQuestion = $state(),
 
-    let questionAttempts = $state([]);
-    let currentAnswerAttempt = $state(null);
+     questionAttempts = $state([]),
+     currentAnswerAttempt = $state();
 
     $effect(() => {
         const id = currentQuestionId;
-        if (!id) return;
+        if (!id) {return;}
 
-        currentQuestion = null;
+        currentQuestion = undefined;
 
         let cancelled = false;
         getQuestion({ questionId: id }).then((res) => {
@@ -40,17 +40,17 @@
     }
 
     function handleKeydown(event) {
-        if (!currentAnswerAttempt) return;
-        if (event.key != 'Enter') return;
+        if (!currentAnswerAttempt) {return;}
+        if (event.key !== 'Enter') {return;}
 
         event.preventDefault();
         advanceQuestion();
     }
 
     async function advanceQuestion() {
-        currentAnswerAttempt = null;
-        currentQuestion = null;
-        currentQuestionNumber++;
+        currentAnswerAttempt = undefined;
+        currentQuestion = undefined;
+        currentQuestionNumber += 1;
 
         if (currentQuestionNumber > questionIds.length) {
             await logTestAnswers(questionAttempts);
@@ -62,9 +62,9 @@
     }
 
     async function logTestAnswers(answers: QuestionAttempt[]) {
-        if (!lesson) return; // Don't log the test itself if it wasn't for an actual lesson.
-        const marksAwarded = answers.reduce((sum, attempt) => sum + attempt.marksAwarded, 0);
-        const maxMarks = answers.reduce((sum, attempt) => sum + attempt.question.marks, 0);
+        if (!lesson) {return;} // Don't log the test itself if it wasn't for an actual lesson.
+        const marksAwarded = answers.reduce((sum, attempt) => sum + attempt.marksAwarded, 0),
+         maxMarks = answers.reduce((sum, attempt) => sum + attempt.question.marks, 0);
         await logTest({ attempt: new TestAttempt(
             lesson.id,
             marksAwarded,

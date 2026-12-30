@@ -10,7 +10,7 @@
         color = '#216e39',
         max,
         formatTooltip = (d: DayEntry) => `${d.date}: ${d.value}`,
-        onSelect = () => {}
+        onSelect = () => { /* Empty */ }
     }: {
         days: DayEntry[];
         title?: string;
@@ -20,10 +20,10 @@
         onSelect?: (day: DayEntry) => void;
     } = $props();
 
-    const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
 
-    const tooltip = createTooltip();
-    const chart = $derived(buildCalendarWeeks(days, max));
+     tooltip = createTooltip(),
+     chart = $derived(buildCalendarWeeks(days, max));
 </script>
 
 <ChartFrame {title} tooltip={tooltip.current} onmouseleave={tooltip.hide}>

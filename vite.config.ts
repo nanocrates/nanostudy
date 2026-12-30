@@ -7,21 +7,21 @@ export default defineConfig({
     plugins: [
         tailwindcss(),
         sveltekit({
+            adapter: adapter(),
+
             compilerOptions: {
+                experimental: {
+                    async: true,
+                },
                 runes: ({ filename }) =>
                     filename.split(/[/\\]/).includes("node_modules")
                         ? undefined
                         : true,
-                experimental: {
-                    async: true,
-                },
             },
 
             experimental: {
                 remoteFunctions: true,
             },
-
-            adapter: adapter(),
         }),
     ],
     ssr: {

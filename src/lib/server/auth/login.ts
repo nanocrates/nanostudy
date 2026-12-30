@@ -12,7 +12,7 @@ export async function fetchUserFromUsername(
         WHERE ${users.username} = ${username}
     `);
     if (!data) {
-        return null;
+        return ;
     }
     return new User(data.id, data.username, data.admin);
 }

@@ -18,15 +18,15 @@ export const findUserBySession = query(
     v.object({
         token: v.string(),
     }),
-    async ({ token }): Promise<User> => {
-        return await fetchUserFromSession(token);
-    },
+          async ({ token }): Promise<User> => 
+        fetchUserFromSession(token)
+    ,
 );
 
 export const createLoginSession = form(
     v.object({
-        username: v.pipe(v.string(), v.nonEmpty("Username is required")),
         password: v.pipe(v.string(), v.nonEmpty("Password is required")),
+        username: v.pipe(v.string(), v.nonEmpty("Username is required")),
     }),
     async ({ username, password }) => {
         const { cookies } = getRequestEvent();
@@ -34,7 +34,7 @@ export const createLoginSession = form(
 
         if (!user) {
             const passwordHash = await hashPassword(password);
-            user = new User(null, username, false);
+            user = new User(undefined, username, false);
             const insertedId = await insertUser(user, passwordHash);
             user.id = insertedId; // Ensure user has the new DB ID before creating a session
         }
@@ -43,11 +43,11 @@ export const createLoginSession = form(
             SELECT ${users.password_hash}
             FROM ${users}
             WHERE ${users.id} = ${user.id}
-        `));
-        const correctPasswordHash: string = correctPasswordHashData?.password_hash;
-        const matches = await matchPassword(password, correctPasswordHash);
+        `)),
+         correctPasswordHash: string = correctPasswordHashData?.password_hash,
+         matches = await matchPassword(password, correctPasswordHash);
         if (!matches) {
-            return { success: false, reason: "Your username or password is incorrect" };
+            return { reason: "Your username or password is incorrect", success: false };
         }
 
         const token = await insertLoginSession(user);
@@ -71,8 +71,8 @@ export const addUserCourse = query(
 );
 
 export const getUserCourses = query(
-    async (): Promise<Course[]> => {
+          async (): Promise<Course[]> => {
         const user = requireLogin();
-        return await fetchCoursesByUserId(user.id);
+        return fetchCoursesByUserId(user.id);
     },
 );

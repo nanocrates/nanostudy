@@ -48,18 +48,13 @@ Guidelines:
 Return ONLY the JSON object, no markdown fences.`;
 
 export async function generateWithAI(spec: string): Promise<any> {
-    const apiKey = process.env.OPENAI_API_KEY || process.env.AI_API_KEY;
-    const baseUrl = process.env.AI_BASE_URL || "https://api.openai.com/v1";
-    const model = process.env.AI_MODEL || "gpt-4o";
+    const apiKey = process.env.OPENAI_API_KEY || process.env.AI_API_KEY,
+     baseUrl = process.env.AI_BASE_URL || "https://api.openai.com/v1",
+     model = process.env.AI_MODEL || "gpt-4o";
 
-    if (!apiKey) throw new Error("Set OPENAI_API_KEY (or AI_API_KEY + AI_BASE_URL)");
+    if (!apiKey) {throw new Error("Set OPENAI_API_KEY (or AI_API_KEY + AI_BASE_URL)");}
 
     const response = await fetch(`${baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-        },
         body: JSON.stringify({
             model,
             messages: [
@@ -69,14 +64,19 @@ export async function generateWithAI(spec: string): Promise<any> {
             response_format: { type: "json_object" },
             temperature: 0.7,
         }),
+        headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+        },
+        method: "POST",
     });
 
     if (!response.ok) {
         throw new Error(`AI request failed: ${response.status} ${await response.text()}`);
     }
 
-    const data: any = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-    if (!content) throw new Error("No content in AI response");
+    const data: any = await response.json(),
+     content = data.choices?.[0]?.message?.content;
+    if (!content) {throw new Error("No content in AI response");}
     return JSON.parse(content);
 }

@@ -1,11 +1,11 @@
 import { query } from "$app/server";
 import { db } from "#lib/server/db";
 import {
+    course_topics,
+    courses,
+    lesson_questions,
     lessons,
     topic_lessons,
-    courses,
-    course_topics,
-    lesson_questions,
 } from "#lib/server/db/schema";
 import { Course, CourseTopic } from "#lib/types/curriculum";
 import { Lesson } from "#lib/types/lesson";
@@ -35,8 +35,8 @@ export const fetchCourseById = query(
             SELECT *
             FROM ${courses}
             WHERE ${courses.id} = ${courseId}
-        `);
-        const row = data[0];
+        `),
+         row = data[0];
         return new Course(
             row.id,
             row.title,
@@ -82,8 +82,8 @@ export const fetchCourseTopicByCourseIdAndTopicId = query(
             WHERE ${course_topics.course_id} = ${courseId}
             AND ${course_topics.topic_id} = ${topicId}
             ORDER BY ${course_topics.index} ASC
-        `);
-        const row = data[0];
+        `),
+         row = data[0];
         return new CourseTopic(
             row.topic_id,
             row.course_id,
@@ -106,14 +106,14 @@ export const fetchLessonsByCourseId = query(
             ORDER BY ${topic_lessons.index} ASC
         `);
 
-        return await Promise.all(data.map(parseLessonData));
+        return Promise.all(data.map(parseLessonData));
     },
 );
 
 export const fetchLessonsByCourseIdAndTopicId = query(
     v.object({
-        topicId: v.string(),
         courseId: v.string(),
+        topicId: v.string(),
     }),
     async ({ topicId, courseId }): Promise<Lesson[]> => {
         const data = await db.execute<typeof lessons.$inferSelect>(sql`
@@ -125,15 +125,15 @@ export const fetchLessonsByCourseIdAndTopicId = query(
             ORDER BY ${topic_lessons.index} ASC
         `);
 
-        return await Promise.all(data.map(parseLessonData));
+        return Promise.all(data.map(parseLessonData));
     },
 );
 
-const parseLessonData = async (
+const parseLessonData =        (
     lessonData: typeof lessons.$inferSelect,
-): Promise<Lesson> => {
-    return new Lesson(lessonData.id, lessonData.title, lessonData.read_content);
-};
+): Lesson => 
+    new Lesson(lessonData.id, lessonData.title, lessonData.read_content)
+;
 
 export const fetchQuestionIdsByCourseId = query(
     v.object({

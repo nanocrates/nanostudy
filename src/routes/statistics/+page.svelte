@@ -13,12 +13,12 @@
         hour?: number;
     }
 
-    let { data } = $props();
-    let { stats, allStats, filteredAttempts } = $derived(data);
-    let filters = $derived<Filters>({
-        date: data.filters?.date ?? null,
-        evaluation: (data.filters?.evaluation as Filters['evaluation']) ?? null,
-        hour: data.filters?.hour ?? null,
+    let { data } = $props(),
+     { stats, allStats, filteredAttempts } = $derived(data),
+     filters = $derived<Filters>({
+        date: data.filters?.date ?? undefined,
+        evaluation: (data.filters?.evaluation as Filters['evaluation']) ?? undefined,
+        hour: data.filters?.hour ?? undefined,
     });
 
     function applyFilters(focusQuestions = false) {
@@ -37,8 +37,8 @@
             query += '#questions';
         }
         goto(query ? `/statistics?${query}` : '/statistics', {
-            replace: true,
             refreshAll: true,
+            replace: true,
         });
     }
 

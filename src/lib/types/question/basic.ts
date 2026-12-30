@@ -3,9 +3,9 @@ import { Question } from "#lib/types/question/question";
 import { Answer } from "#lib/types/question/answer";
 
 export class BasicQuestion extends Question {
-    readonly type: string = "basic";
+    public readonly type: string = "basic";
 
-    constructor(
+    public constructor(
         id: string,
         prompt: string,
         marks: number,
@@ -14,13 +14,13 @@ export class BasicQuestion extends Question {
         super(id, prompt, marks, answer);
     }
 
-    static async load(id: string): Promise<BasicQuestion | null> {
-        return await fetchBasicQuestionById({ questionId: id });
+    public static       async load(id: string): Promise<BasicQuestion | null> {
+        return fetchBasicQuestionById({ questionId: id });
     }
 }
 
 export class BasicAnswer extends Answer {
-    constructor(
+    public constructor(
         public validAnswers: string[],
         public basicHint: string | null,
         public basicExplanation: string | null,
@@ -41,7 +41,7 @@ export class BasicAnswer extends Answer {
     }
 
     public awardMarks(studentAnswer: string, maxMarks: number): number {
-        let trimmedStudentAnswer = studentAnswer.trim();
+        const trimmedStudentAnswer = studentAnswer.trim();
         return this.validAnswers.includes(trimmedStudentAnswer) ? maxMarks : 0;
     }
 }

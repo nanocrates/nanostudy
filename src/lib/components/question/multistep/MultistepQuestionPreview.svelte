@@ -1,7 +1,7 @@
 <script lang="ts">
-    let { question } = $props();
+    let { question } = $props(),
 
-    let finalAnswer = $derived(question.answer.display());
+     finalAnswer = $derived(question.answer.display());
     import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
 </script>
 

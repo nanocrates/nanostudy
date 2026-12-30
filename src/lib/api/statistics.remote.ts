@@ -1,7 +1,7 @@
 import { UserStatistics } from "#lib/user/statistics.ts";
 import { query } from "$app/server";
 import { db } from "#lib/server/db";
-import { sql, type SQL } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { test_logs, test_question_logs } from "#lib/server/db/schema.ts";
 import { QuestionAttempt } from "#lib/types/question";
@@ -11,17 +11,17 @@ import { recordQuestionReview } from "#lib/server/schedule/record.ts";
 import { getNow } from "#lib/common/clock.ts";
 import {getUser, requireLogin} from "#lib/server/auth/token.ts";
 
-export type StatisticsFilter = {
+export interface StatisticsFilter {
     startDate?: string | null;
     endDate?: string | null;
     evaluation?: string | null;
-    hour?: number | null; // e.g. 00 for 00:00-01:00, 23 for 23:00-00:00, etc. second bound is exclusive
-};
+    hour?: number | null; // E.g. 00 for 00:00-01:00, 23 for 23:00-00:00, etc. second bound is exclusive
+}
 
 const filterSchema = v.object({
-    startDate: v.optional(v.nullable(v.string())),
     endDate: v.optional(v.nullable(v.string())),
     evaluation: v.optional(v.nullable(v.string())),
+    startDate: v.optional(v.nullable(v.string())),
 });
 
 function buildConditions(
@@ -47,12 +47,9 @@ function buildConditions(
         const nextHour = (filter.hour + 1) % 24;
         conditions.push(
             sql`(${table.date} AT TIME ZONE 'UTC')::time >= ${filter.hour}:00:00`,
-        );
-        conditions.push(
-            sql`(${table.date} AT TIME ZONE 'UTC')::time < ${nextHour}:00:00`,
-        );
+         sql`(${table.date} AT TIME ZONE 'UTC')::time < ${nextHour}:00:00`);
     }
-    console.log("filter", filter);
+    
 
     if (table === test_question_logs) {
         if (filter.evaluation === "correct") {
@@ -72,10 +69,10 @@ function buildConditions(
 export const fetchStatistics = query(
     filterSchema,
     async (filter: StatisticsFilter): Promise<UserStatistics> => {
-        const user = requireLogin();
-        const stats = new UserStatistics();
-        const qWhere = buildConditions(user.id, test_question_logs, filter);
-        const tWhere = buildConditions(user.id, test_logs, filter);
+        const user = requireLogin(),
+         stats = new UserStatistics(),
+         qWhere = buildConditions(user.id, test_question_logs, filter),
+         tWhere = buildConditions(user.id, test_logs, filter);
 
         stats.questionsAnswered = (
             await db.execute<{ count: number }>(sql`
@@ -107,9 +104,9 @@ export const fetchStatistics = query(
             FROM ${test_question_logs}
             WHERE ${qWhere}
         `)
-        )[0].sum;
+        )[0].sum,
 
-        const awardedMarks = (
+         awardedMarks = (
             await db.execute<{ sum: number }>(sql`
             SELECT COALESCE(SUM(${test_question_logs.marks}), 0)::int AS sum
             FROM ${test_question_logs}
@@ -167,8 +164,8 @@ export const fetchStatistics = query(
 
         const startDateExpr = filter.startDate
             ? sql`${filter.startDate}::date`
-            : sql`(SELECT MIN((date AT TIME ZONE 'UTC')::date) FROM ${test_question_logs} WHERE ${qWhere})`;
-        const endDateExpr = filter.endDate
+            : sql`(SELECT MIN((date AT TIME ZONE 'UTC')::date) FROM ${test_question_logs} WHERE ${qWhere})`,
+         endDateExpr = filter.endDate
             ? sql`${filter.endDate}::date`
             : sql`(SELECT MAX((date AT TIME ZONE 'UTC')::date) FROM ${test_question_logs} WHERE ${qWhere})`;
 
@@ -237,29 +234,29 @@ export const fetchStatistics = query(
 );
 
 export const fetchUserStatistics = query(async (): Promise<UserStatistics> => {
-    const user = requireLogin();
+    const user = requireLogin(),
 
-    const firstDate =
+     firstDate =
         (
             await db.execute<{ first_day: string | null }>(sql`
             SELECT MIN((date AT TIME ZONE 'UTC')::date)::text AS first_day
             FROM ${test_question_logs}
             WHERE user_id = ${user.id}
         `)
-        )[0]?.first_day ?? null;
+        )[0]?.first_day ?? undefined,
 
-    const lastDate = getNow().toISOString().split("T")[0];
+     lastDate = getNow().toISOString().split("T")[0];
 
-    return fetchStatistics({ startDate: firstDate, endDate: lastDate });
+    return fetchStatistics({ endDate: lastDate, startDate: firstDate });
 });
 
 export const fetchQuestionHistory = query(
     filterSchema,
     async (filter: StatisticsFilter): Promise<QuestionAttempt[]> => {
-        const user = requireLogin();
-        const where = buildConditions(user.id, test_question_logs, filter);
+        const user = requireLogin(),
+         where = buildConditions(user.id, test_question_logs, filter),
 
-        const rows = await db.execute<{
+         rows = await db.execute<{
             question_id: string;
             marks: number;
             max_marks: number;
@@ -273,7 +270,7 @@ export const fetchQuestionHistory = query(
             LIMIT 50
         `);
 
-        return await Promise.all(rows.map(readQuestionAttemptRow));
+        return Promise.all(rows.map(readQuestionAttemptRow));
     },
 );
 
@@ -283,17 +280,17 @@ export const logTestQuestion = query(
     }),
     async ({ attempt }: { attempt: QuestionAttempt }) => {
         const user = getUser();
-        if (!user) return;
+        if (!user) {return;}
 
         await recordQuestionReview(user.id, attempt);
 
         let steps = attempt.steps?.map((step: QuestionAttempt) => ({
-            question_id: step.question.id,
+            answer_attempt: step.studentAnswer ?? undefined,
             marks: step.marksAwarded,
             max_marks: step.question.marks,
-            answer_attempt: step.studentAnswer ?? null,
+            question_id: step.question.id,
         }));
-        if (!steps) steps = null;
+        steps ??= undefined;
 
         await db.execute(sql`
             INSERT INTO ${test_question_logs}
@@ -311,8 +308,8 @@ export const logTestQuestion = query(
                 ${attempt.question.id},
                 ${attempt.marksAwarded},
                 ${attempt.question.marks},
-                ${attempt.studentAnswer ?? null},
-                ${steps ? sql`${JSON.stringify(steps)}::jsonb` : null}
+                ${attempt.studentAnswer ?? undefined},
+                ${steps ? sql`${JSON.stringify(steps)}::jsonb` : undefined}
             )
         `);
     },
@@ -326,7 +323,7 @@ export const logTest = query(
     }),
     async ({ attempt }: { attempt: TestAttempt }) => {
         const user = getUser();
-        if (!user) return;
+        if (!user) {return;}
 
         await db.execute(sql`
             INSERT INTO ${test_logs}

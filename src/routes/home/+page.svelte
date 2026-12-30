@@ -6,18 +6,18 @@
     import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
     import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
     
-    const allCourses = await Course.all();
+    const allCourses = await Course.all(),
 
-    const reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
+     reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
 
     async function addCourse(courseId: string) {
-        const courseSelector = document.getElementById("course-selector");
+        const courseSelector = document.querySelector("#course-selector");
         if (!courseSelector) {
-            console.log("ERROR: #course-selector html element is missing!")
+            
             return;
         }
         if (!(courseSelector instanceof HTMLSelectElement)) {
-            console.log("ERROR: #course-selector is not an HTMLSelectElement!")
+            
             return;
         }
         courseSelector.value = "";

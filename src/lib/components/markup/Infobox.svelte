@@ -2,17 +2,17 @@
     import type { Snippet } from "svelte";
     import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 
-    type Props = {
+    interface Props {
         label?: string;
         content?: string;
         children?: Snippet;
         collapsible?: boolean;
         color?: string;
-    };
+    }
 
-    let { label, content, children, collapsible, color }: Props = $props();
+    let { label, content, children, collapsible, color }: Props = $props(),
 
-    let hasBody = $derived(Boolean(content || children));
+     hasBody = $derived(Boolean(content || children));
 </script>
 
 {#snippet labelContent()}

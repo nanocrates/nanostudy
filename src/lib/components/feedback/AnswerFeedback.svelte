@@ -6,10 +6,10 @@
     import Infobox from "#lib/components/markup/Infobox.svelte";
     import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
 
-    const { answerAttempt } = $props();
+    const { answerAttempt } = $props(),
 
-    const correctAnswer = $derived(answerAttempt.question.answer.display());
-    const isMultiStep = $derived(Boolean(answerAttempt.steps?.length));
+     correctAnswer = $derived(answerAttempt.question.answer.display()),
+     isMultiStep = $derived(Boolean(answerAttempt.steps?.length));
 </script>
 
 <div class="card">

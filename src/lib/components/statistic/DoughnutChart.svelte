@@ -12,7 +12,7 @@
         size = 250,
         showLegend = false,
         formatTooltip = (s: ColouredSegment) => `${s.label}: ${s.value}`,
-        onSelect = (segment: ColouredSegment) => () => {}
+        onSelect = (segment: ColouredSegment) => () => { /* Empty */ }
     }: {
         segments: ColouredSegment[];
         title?: string;
@@ -25,25 +25,25 @@
         onSelect?: (segment: ColouredSegment) => void;
     } = $props();
 
-    const tooltip = createTooltip();
+    const tooltip = createTooltip(),
 
-    const chart = $derived.by(() => {
-        const sum = segments.reduce((acc, s) => acc + s.value, 0);
-        const r = 50 - thickness / 2;
-        const circumference = 2 * Math.PI * r;
+     chart = $derived.by(() => {
+        const sum = segments.reduce((acc, s) => acc + s.value, 0),
+         r = 50 - thickness / 2,
+         circumference = 2 * Math.PI * r;
         let accumulated = 0;
 
         const arcs = segments.map((s) => {
-            const length = sum > 0 ? (s.value / sum) * circumference : 0;
-            const offset = -accumulated;
+            const length = sum > 0 ? (s.value / sum) * circumference : 0,
+             offset = -accumulated;
             accumulated += length;
             return { ...s, length, offset };
         });
 
-        return { arcs, r, circumference, sum };
-    });
+        return { arcs, circumference, r, sum };
+    }),
 
-    const legend = $derived(showLegend ? segments.map(({ label, colour }) => ({ label, colour })) : []);
+     legend = $derived(showLegend ? segments.map(({ label, colour }) => ({ colour, label })) : []);
 </script>
 
 <ChartFrame {title} {legend} tooltip={tooltip.current} onmouseleave={tooltip.hide}>

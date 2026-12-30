@@ -3,11 +3,10 @@ import { db } from "#lib/server/db";
 import {
     lesson_questions,
     lessons,
-    basic_questions,
 } from "#lib/server/db/schema";
 import { Lesson } from "#lib/types/lesson";
-import { Answer, BasicQuestion, Question } from "#lib/types/question";
-import { sql, inArray } from "drizzle-orm";
+import { Question } from "#lib/types/question";
+import { inArray, sql } from "drizzle-orm";
 import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 
@@ -20,10 +19,10 @@ export const fetchLessonById = query(
                                 SELECT *
                                 FROM ${lessons}
                                 WHERE ${lessons.id} = ${lessonId}
-                                `);
-        const lessonData = data[0];
+                                `),
+         lessonData = data[0];
         if (!lessonData) {
-            return null;
+            return ;
         }
 
         return new Lesson(
@@ -46,14 +45,14 @@ export const fetchQuestionsByLessonId = query(
             ORDER BY ${lesson_questions.index} ASC
         `);
 
-        return await Promise.all(
+        return Promise.all(
             questionIds.map(async (bq) => {
-                let question = await Question.load(bq.question_id);
+                const question = await Question.load(bq.question_id);
                 if (!question)
-                    error(
+                    {error(
                         500,
                         "This lesson in the database contains an entry which points to a non-existent question. Please report this to report@nanostudy.co.uk",
-                    );
+                    );}
                 return question;
             }),
         );
@@ -69,9 +68,9 @@ export const fetchLessonPrerequisitesByLessonId = query(
             SELECT prerequisites
             FROM ${lessons}
             WHERE id = ${lessonId}
-        `);
+        `),
 
-        const prereqIds = rows[0]?.prerequisites;
+         prereqIds = rows[0]?.prerequisites;
 
         if (!prereqIds || prereqIds.length === 0) {
             return [];
