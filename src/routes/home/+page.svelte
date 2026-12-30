@@ -4,6 +4,7 @@
     import { Course } from "#lib/types/curriculum";
     import { addUserCourse } from "#lib/api/auth.remote.ts";
     import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
+    import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
     
     const allCourses = await Course.all();
 
@@ -31,7 +32,7 @@ Welcome to your Nanostudy dashboard. Here, you can review your progress, continu
 
 <h3>Your courses</h3>
 
-{#each data.user.courses as course}
+{#each await data.user.courses() as course}
 <CourseCard {course} />
 {/each}
 

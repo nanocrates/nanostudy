@@ -3,6 +3,7 @@ import { redirect } from "@sveltejs/kit";
 import * as v from "valibot";
 import { User } from "#lib/types/user";
 import {
+    fetchCoursesByUserId,
     fetchUserFromSession,
     fetchUserFromUsername,
     hashPassword,
@@ -13,8 +14,9 @@ import {
 } from "#lib/server/auth.ts";
 import { db } from "../server/db";
 import { sql } from "drizzle-orm";
-import { user_courses } from "#lib/server/db/schema.ts";
+import { user_courses, users } from "#lib/server/db/schema.ts";
 import { col } from "#lib/server/db/query.ts";
+import type { Course } from "#lib/types/curriculum.ts";
 
 export const findUserBySession = query(
     v.object({
@@ -36,14 +38,20 @@ export const createLoginSession = form(
 
         if (!user) {
             const passwordHash = await hashPassword(password);
-            user = new User(null, username, passwordHash, false);
-            const insertedId = await insertUser(user);
+            user = new User(null, username, false);
+            const insertedId = await insertUser(user, passwordHash);
             user.id = insertedId; // Ensure user has the new DB ID before creating a session
         }
 
-        const matches = await matchPassword(password, user.passwordHash);
+        const [correctPasswordHashData] = (await db.execute<{ password_hash: string }>(sql`
+            SELECT ${users.password_hash}
+            FROM ${users}
+            WHERE ${users.id} = ${user.id}
+        `));
+        const correctPasswordHash: string = correctPasswordHashData?.password_hash;
+        const matches = await matchPassword(password, correctPasswordHash);
         if (!matches) {
-            return { success: false };
+            return { success: false, reason: "Your username or password is incorrect" };
         }
 
         const token = await insertLoginSession(user);
@@ -63,5 +71,12 @@ export const addUserCourse = query(
             INSERT INTO ${user_courses} (${col(user_courses.user_id)}, ${col(user_courses.course_id)})
             VALUES (${user.id}, ${courseId})
         `);
+    },
+);
+
+export const getUserCourses = query(
+    async (): Promise<Course[]> => {
+        const user = requireLogin();
+        return await fetchCoursesByUserId(user.id);
     },
 );
