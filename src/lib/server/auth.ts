@@ -1,15 +1,13 @@
-import { getRequestEvent } from "$app/server";
-import { compare, hash } from "bcrypt";
-import { courses, user_courses, user_sessions, users } from "./db/schema";
-import { db } from "./db";
-import { redirect } from "@sveltejs/kit";
-import { User } from "#lib/types/user";
-import { sql } from "drizzle-orm";
-import { getNow } from "#lib/common/clock";
-import { Course } from "#lib/types/curriculum";
-import { col } from "./db/query";
+import {getRequestEvent} from "$app/server";
+import {courses, user_courses, user_sessions, users} from "./db/schema";
+import {db} from "./db";
+import {redirect} from "@sveltejs/kit";
+import {User} from "#lib/types/user";
+import {sql} from "drizzle-orm";
+import {getNow} from "#lib/common/clock";
+import {Course} from "#lib/types/curriculum";
+import {col} from "./db/query";
 
-const SALT_DEPTH: number = 11;
 const SESSION_TIME_TO_LIVE: number = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 export function getUser(): User | null {
@@ -23,18 +21,6 @@ export function requireLogin(): User {
     const user = getUser();
     if (!user) redirect(303, "/login");
     return user;
-}
-
-// Bcrypt automatically handles salting - this is secure.
-export async function hashPassword(password: string): Promise<string> {
-    return await hash(password, SALT_DEPTH);
-}
-
-export async function matchPassword(
-    attempt: string,
-    correct: string,
-): Promise<boolean> {
-    return await compare(attempt, correct);
 }
 
 export async function fetchUserFromSession(

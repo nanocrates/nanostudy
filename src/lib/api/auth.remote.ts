@@ -6,10 +6,8 @@ import {
     fetchCoursesByUserId,
     fetchUserFromSession,
     fetchUserFromUsername,
-    hashPassword,
     insertLoginSession,
     insertUser,
-    matchPassword,
     requireLogin,
 } from "#lib/server/auth.ts";
 import { db } from "../server/db";
@@ -17,6 +15,7 @@ import { sql } from "drizzle-orm";
 import { user_courses, users } from "#lib/server/db/schema.ts";
 import { col } from "#lib/server/db/query.ts";
 import type { Course } from "#lib/types/curriculum.ts";
+import {hashPassword, matchPassword} from "#lib/server/auth/password.ts";
 
 export const findUserBySession = query(
     v.object({
