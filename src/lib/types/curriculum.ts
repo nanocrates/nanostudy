@@ -5,7 +5,8 @@ import {
   fetchCourses,
   fetchLessonsByCourseId,
   fetchLessonsByCourseIdAndTopicId,
-} from "#lib/api/curriculum.remote";
+} from "#lib/api/curriculum.remote.ts";
+import type { Lesson } from "#lib/types/lesson.ts";
 
 export class Course {
   public constructor(
@@ -20,7 +21,7 @@ export class Course {
     return fetchCourseTopicsByCourseId({ courseId: this.id });
   }
 
-  public async lessons() {
+  public async lessons(): Promise<Lesson[]> {
     return fetchLessonsByCourseId({ courseId: this.id });
   }
 

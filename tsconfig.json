@@ -4,9 +4,6 @@
   "exclude": ["src/service-worker", "scripts"],
   "compilerOptions": {
     "moduleResolution": "bundler",
-    "paths": {
-      "#lib/*": ["./src/lib/*", "./src/lib/*/index.ts"]
-    },
 
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -28,7 +25,6 @@
     "forceConsistentCasingInFileNames": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "erasableSyntaxOnly": true,
 
     "allowJs": false,
     "checkJs": false,

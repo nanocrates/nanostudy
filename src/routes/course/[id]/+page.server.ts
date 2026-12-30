@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 
-import { Course } from "#lib/types/curriculum";
+import { Course } from "#lib/types/curriculum.ts";
 
 import type { PageServerLoad } from "./$types";
 

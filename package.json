@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
+    "bun:build": "bun run --bun build",
     "prepare": "svelte-kit sync || echo ''",
     "sync": "bunx svelte-kit sync",
     "fmt": "bunx oxfmt",
@@ -19,6 +19,7 @@
     "lint:fix": "bunx oxlint --fix --fix-suggestions && bunx svelte-check --tsconfig ./tsconfig.json --fix",
     "lint:summary": "bunx oxlint --format=json | bun -e 'const { diagnostics } = JSON.parse(await Bun.stdin.text()); const map = new Map(); for (const d of diagnostics) { const e = map.get(d.code) ?? { count: 0, msg: d.message, sample: `${d.filename}:${d.labels?.[0]?.span?.line ?? \"?\"}` }; e.count++; map.set(d.code, e); } const sorted = [...map.entries()].sort((a, b) => b[1].count - a[1].count); console.log(`Total: ${diagnostics.length} errors across ${sorted.length} rules\\n`); for (const [k, v] of sorted) console.log(`${String(v.count).padStart(4)}  ${k}\\n      └─ ${v.msg} (e.g. ${v.sample})`);'",
     "check": "bun run sync && (bunx oxfmt --check; bun run lint:svelte; bun run lint:ox)",
+    "compilecheck": "bun run sync && bunx svelte-check --tsconfig ./tsconfig.json",
     "fix": "bun run lint:fix; bun run fmt",
     "try": "bun run fix &> /dev/null; bun run check; bun run lint:summary; bun run dev",
     "sync-content": "bun run scripts/sync-content.ts",
