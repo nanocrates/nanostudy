@@ -1,7 +1,7 @@
 import { query } from "$app/server";
-import { requireLogin } from "#lib/server/auth.ts";
 import { getDueQuestions } from "#lib/server/schedule/review.ts";
 import type { StudySchedule } from "#lib/types/schedule.ts";
+import {requireLogin} from "#lib/server/auth/token.ts";
 
 export const getReviewSchedule = query(async (): Promise<StudySchedule> => {
     const userId = requireLogin()?.id;

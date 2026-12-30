@@ -4,12 +4,12 @@ import { db } from "#lib/server/db";
 import { sql, type SQL } from "drizzle-orm";
 import * as v from "valibot";
 import { test_logs, test_question_logs } from "#lib/server/db/schema.ts";
-import { getUser, requireLogin } from "#lib/server/auth.ts";
 import { QuestionAttempt } from "#lib/types/question";
 import { TestAttempt } from "#lib/types/question/answer.ts";
 import { readQuestionAttemptRow } from "#lib/server/db/query.ts";
 import { recordQuestionReview } from "#lib/server/schedule/record.ts";
 import { getNow } from "#lib/common/clock.ts";
+import {getUser, requireLogin} from "#lib/server/auth/token.ts";
 
 export type StatisticsFilter = {
     startDate?: string | null;
