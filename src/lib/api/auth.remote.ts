@@ -6,7 +6,6 @@ import {
     fetchCoursesByUserId,
     fetchUserFromSession,
     insertLoginSession,
-    insertUser,
     requireLogin,
 } from "#lib/server/auth.ts";
 import { db } from "../server/db";
@@ -16,6 +15,7 @@ import { col } from "#lib/server/db/query.ts";
 import type { Course } from "#lib/types/curriculum.ts";
 import {hashPassword, matchPassword} from "#lib/server/auth/password.ts";
 import {fetchUserFromUsername} from "#lib/server/auth/login.ts";
+import {insertUser} from "#lib/server/auth/register.ts";
 
 export const findUserBySession = query(
     v.object({

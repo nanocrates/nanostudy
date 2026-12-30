@@ -36,17 +36,6 @@ export async function fetchUserFromSession(
     return new User(data.id, data.username, data.password_hash, data.admin);
 }
 
-export async function insertUser(user: User, passwordHash: string): Promise<number> {
-    const [data] = await db.execute<Pick<typeof users.$inferSelect, "id">>(sql`
-	    INSERT INTO ${users}
-        (${sql.raw(users.username.name)}, ${sql.raw(users.password_hash.name)})
-        VALUES (${user.username}, ${passwordHash})
-        RETURNING ${sql.raw(users.id.name)} as id
-    `);
-
-    return data.id;
-}
-
 export async function insertLoginSession(user: User): Promise<string> {
     const token = crypto.randomUUID();
     const expiration = getNow().getTime() + SESSION_TIME_TO_LIVE;
