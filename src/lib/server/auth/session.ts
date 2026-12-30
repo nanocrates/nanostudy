@@ -60,7 +60,7 @@ export class LoginSession {
     }
   }
 
-  public static fromUser(_user: User) {
+  public static fromUser(_user: User): void {
     /* Empty */
   }
 }

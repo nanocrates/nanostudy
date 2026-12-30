@@ -18,7 +18,7 @@ export const fetchLessonById = query(
                                 FROM ${lessons}
                                 WHERE ${lessons.id} = ${lessonId}
                                 `),
-      lessonData = data[0];
+      [lessonData] = data;
     if (!lessonData) {
       return;
     }

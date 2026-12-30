@@ -67,53 +67,46 @@ export const fetchStatistics = query(
       qWhere = buildConditions(user.id, test_question_logs, filter),
       tWhere = buildConditions(user.id, test_logs, filter);
 
-    stats.questionsAnswered = (
-      await db.execute<{ count: number }>(sql`
+    const awaitedResult1 = await db.execute<{ count: number }>(sql`
             SELECT COUNT(*)::int AS count
             FROM ${test_question_logs}
             WHERE ${qWhere}
-        `)
-    )[0].count;
+        `);
+    stats.questionsAnswered = awaitedResult1[0].count;
 
-    stats.questionsCorrect = (
-      await db.execute<{ count: number }>(sql`
+    const awaitedResult2 = await db.execute<{ count: number }>(sql`
             SELECT COUNT(*)::int AS count
             FROM ${test_question_logs}
             WHERE ${qWhere} AND ${test_question_logs.marks} = ${test_question_logs.max_marks}
-        `)
-    )[0].count;
+        `);
+    stats.questionsCorrect = awaitedResult2[0].count;
 
-    stats.questionsIncorrect = (
-      await db.execute<{ count: number }>(sql`
+    const awaitedResult3 = await db.execute<{ count: number }>(sql`
             SELECT COUNT(*)::int AS count
             FROM ${test_question_logs}
             WHERE ${qWhere} AND ${test_question_logs.marks} <> ${test_question_logs.max_marks}
-        `)
-    )[0].count;
+        `);
+    stats.questionsIncorrect = awaitedResult3[0].count;
 
-    const maxMarks = (
-        await db.execute<{ sum: number }>(sql`
-            SELECT COALESCE(SUM(${test_question_logs.max_marks}), 0)::int AS sum
-            FROM ${test_question_logs}
-            WHERE ${qWhere}
-        `)
-      )[0].sum,
-      awardedMarks = (
-        await db.execute<{ sum: number }>(sql`
+    const awaitedResult5 = await db.execute<{ sum: number }>(sql`
             SELECT COALESCE(SUM(${test_question_logs.marks}), 0)::int AS sum
             FROM ${test_question_logs}
             WHERE ${qWhere}
-        `)
-      )[0].sum;
+        `);
+    const awaitedResult4 = await db.execute<{ sum: number }>(sql`
+            SELECT COALESCE(SUM(${test_question_logs.max_marks}), 0)::int AS sum
+            FROM ${test_question_logs}
+            WHERE ${qWhere}
+        `);
+    const maxMarks = awaitedResult4[0].sum,
+      awardedMarks = awaitedResult5[0].sum;
 
     stats.marksAnswered = maxMarks;
     stats.marksAwarded = awardedMarks;
     stats.marksLost = maxMarks - awardedMarks;
     stats.percentageCorrect = maxMarks > 0 ? (awardedMarks / maxMarks) * 100 : 0;
 
-    stats.currentStreak =
-      (
-        await db.execute<{ streak: number }>(sql`
+    const awaitedResult6 = await db.execute<{ streak: number }>(sql`
             SELECT COUNT(*)::int AS streak
             FROM generate_series(0, 3650) AS days_ago
             WHERE EXISTS (
@@ -132,12 +125,10 @@ export const fetchStatistics = query(
                     AND (date AT TIME ZONE 'UTC')::date = (NOW() AT TIME ZONE 'UTC')::date - missing_day
                 )
             ), 3651)
-        `)
-      )[0]?.streak ?? 0;
+        `);
+    stats.currentStreak = awaitedResult6[0]?.streak ?? 0;
 
-    stats.longestStreak =
-      (
-        await db.execute<{ streak: number }>(sql`
+    const awaitedResult7 = await db.execute<{ streak: number }>(sql`
             SELECT COALESCE(MAX(days_in_a_row), 0)::int AS streak
             FROM (
                 SELECT COUNT(*) AS days_in_a_row
@@ -150,8 +141,8 @@ export const fetchStatistics = query(
                 ) grouped_days
                 GROUP BY group_id
             ) streak_counts
-        `)
-      )[0]?.streak ?? 0;
+        `);
+    stats.longestStreak = awaitedResult7[0]?.streak ?? 0;
 
     const startDateExpr = filter.startDate
         ? sql`${filter.startDate}::date`
@@ -225,16 +216,14 @@ export const fetchStatistics = query(
 );
 
 export const fetchUserStatistics = query(async (): Promise<UserStatistics> => {
-  const user = requireLogin(),
-    firstDate =
-      (
-        await db.execute<{ first_day: string | null }>(sql`
+  const awaitedResult8 = await db.execute<{ first_day: string | null }>(sql`
             SELECT MIN((date AT TIME ZONE 'UTC')::date)::text AS first_day
             FROM ${test_question_logs}
             WHERE user_id = ${user.id}
-        `)
-      )[0]?.first_day ?? undefined,
-    lastDate = getNow().toISOString().split("T")[0];
+        `);
+  const user = requireLogin(),
+    firstDate = awaitedResult8[0]?.first_day ?? undefined,
+    [lastDate] = getNow().toISOString().split("T");
 
   return fetchStatistics({ endDate: lastDate, startDate: firstDate });
 });

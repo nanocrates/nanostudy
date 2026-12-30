@@ -18,7 +18,7 @@ export function simplifyAbnormalities(expression: string): string {
 
   // Handle inline ($...$) or display ($$...$$) LaTeX blocks
   if (expression.includes("$")) {
-    return expression.replaceAll(/(\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+\$)/g, (match) => {
+    return expression.replaceAll(/(?<group1>\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+\$)/gu, (match) => {
       if (match.startsWith("$$")) {
         return `$$${simplifyMathString(match.slice(2, -2))}$$`;
       }
@@ -46,24 +46,24 @@ function simplifyMathString(expr: string): string {
     // 2. Resolve sign collisions with bracketed or parenthesized terms
     // E.g., -(-5) -> + 5, +(-5) -> - 5, -{-5} -> + 5
     current = current
-      .replaceAll(/-\s*[({]\s*-\s*([a-zA-Z0-9_^.{}\\]+)\s*[)}]/g, " + $1")
-      .replaceAll(/\+\s*[({]\s*-\s*([a-zA-Z0-9_^.{}\\]+)\s*[)}]/g, " - $1")
-      .replaceAll(/-\s*[({]\s*\+\s*([a-zA-Z0-9_^.{}\\]+)\s*[)}]/g, " - $1")
-      .replaceAll(/\+\s*[({]\s*\+\s*([a-zA-Z0-9_^.{}\\]+)\s*[)}]/g, " + $1");
+      .replaceAll(/-\s*[({]\s*-\s*(?<group1>[a-zA-Z0-9_^.{}\\]+)\s*[)}]/gu, " + $1")
+      .replaceAll(/\+\s*[({]\s*-\s*(?<group1>[a-zA-Z0-9_^.{}\\]+)\s*[)}]/gu, " - $1")
+      .replaceAll(/-\s*[({]\s*\+\s*(?<group1>[a-zA-Z0-9_^.{}\\]+)\s*[)}]/gu, " - $1")
+      .replaceAll(/\+\s*[({]\s*\+\s*(?<group1>[a-zA-Z0-9_^.{}\\]+)\s*[)}]/gu, " + $1");
 
     // 3. Collapse adjacent double signs without brackets
     // E.g., --5 -> + 5, +-5 -> - 5, -+5 -> - 5, ++5 -> + 5
     current = current
-      .replaceAll(/-\s*-\s*/g, " + ")
-      .replaceAll(/\+\s*-\s*/g, " - ")
-      .replaceAll(/-\s*\+\s*/g, " - ")
-      .replaceAll(/\+\s*\+\s*/g, " + ");
+      .replaceAll(/-\s*-\s*/gu, " + ")
+      .replaceAll(/\+\s*-\s*/gu, " - ")
+      .replaceAll(/-\s*\+\s*/gu, " - ")
+      .replaceAll(/\+\s*\+\s*/gu, " + ");
 
     // 4. Strip redundant unary plus signs across ALL contexts including matrices:
     // Matches after start of string, delimiters, operators, matrix column separators (&),
     // Matrix row breaks (\\), and environment openers (\begin{pmatrix})
     current = current.replaceAll(
-      /(?<=^|[(={[<>+\-*/&,;^_~]|\\[\\a-zA-Z]+(?:\s*\{[^{}]*\})*)\s*\+\s*(?=[a-zA-Z0-9([{\\])/g,
+      /(?<=^|[(={[<>+\-*/&,;^_~]|\\[\\a-zA-Z]+(?:\s*\{[^{}]*\})*)\s*\+\s*(?=[a-zA-Z0-9([{\\])/gu,
       "",
     );
 
@@ -83,20 +83,29 @@ function simplifyMathString(expr: string): string {
     // 7. Remove explicit multiplication symbols before variables/parens/commands
     // E.g., 5 * x -> 5x, 5 \cdot x -> 5x, (a) * (b) -> (a)(b)
     current = current
-      .replaceAll(/(\d+(?:\.\d+)?)\s*(?:\*|\\cdot|\\times)\s*([a-zA-Z(]|\\(?:[a-zA-Z]+))/g, "$1$2")
-      .replaceAll(/([a-zA-Z])\s*(?:\*|\\cdot|\\times)\s*([a-zA-Z(]|\\(?:[a-zA-Z]+))/g, "$1$2")
-      .replaceAll(/(\))\s*(?:\*|\\cdot|\\times)\s*([a-zA-Z(]|\\(?:[a-zA-Z]+))/g, "$1$2");
+      .replaceAll(
+        /(?<group1>\d+(?:\.\d+)?)\s*(?:\*|\\cdot|\\times)\s*(?<group2>[a-zA-Z(]|\\(?:[a-zA-Z]+))/gu,
+        "$1$2",
+      )
+      .replaceAll(
+        /(?<group1>[a-zA-Z])\s*(?:\*|\\cdot|\\times)\s*(?<group2>[a-zA-Z(]|\\(?:[a-zA-Z]+))/gu,
+        "$1$2",
+      )
+      .replaceAll(
+        /(?<group1>\))\s*(?:\*|\\cdot|\\times)\s*(?<group2>[a-zA-Z(]|\\(?:[a-zA-Z]+))/gu,
+        "$1$2",
+      );
 
     // 8. Remove unit coefficients (e.g., 1x -> x, -1x -> -x, 1\alpha -> \alpha)
-    current = current.replaceAll(/(?<![\d.[a-zA-Z\\])1([a-zA-Z]|\\(?:[a-zA-Z]+))/g, "$1");
+    current = current.replaceAll(/(?<![\d.[a-zA-Z\\])1(?<group1>[a-zA-Z]|\\(?:[a-zA-Z]+))/gu, "$1");
 
     // 9. Clean zero terms in addition/subtraction (e.g., x + 0 -> x, x - 0 -> x, 0 + x -> x)
     current = current
-      .replaceAll(/(\+|-)\s*0(?!\d|\.)/g, "")
-      .replaceAll(/(?<![\d.[a-zA-Z\\])0\s*\+\s*/g, "");
+      .replaceAll(/(?<group1>\+|-)\s*0(?!\d|\.)/gu, "")
+      .replaceAll(/(?<![\d.[a-zA-Z\\])0\s*\+\s*/gu, "");
 
     // 10. Normalize whitespace
-    current = current.replaceAll(/\s+/g, " ").trim();
+    current = current.replaceAll(/\s+/gu, " ").trim();
   }
 
   return current;
@@ -107,7 +116,7 @@ function simplifyMathString(expr: string): string {
  * Preserves structural macro arguments (\sqrt{x}, \frac{1}{2}) and subscripts/superscripts (x_{-3}).
  */
 function unwrapRedundantBraces(str: string): string {
-  const braceRegex = /\{\s*([+-]?\s*(?:\d+(?:\.\d+)?|[a-zA-Z]|\\(?:[a-zA-Z]+)))\s*\}/g;
+  const braceRegex = /\{\s*(?<group1>[+-]?\s*(?:\d+(?:\.\d+)?|[a-zA-Z]|\\(?:[a-zA-Z]+)))\s*\}/gu;
 
   return str.replaceAll(braceRegex, (match, inner, offset, fullStr) => {
     const prefix = fullStr.slice(0, offset);
@@ -116,19 +125,19 @@ function unwrapRedundantBraces(str: string): string {
       return match;
     }
 
-    return inner.replaceAll(/\s+/g, "");
+    return inner.replaceAll(/\s+/gu, "");
   });
 }
 
 function isStructuralBrace(prefix: string): boolean {
   // 1. Subscript or superscript: x_{-3}, x^{-3}
-  if (/[_^]\s*$/.test(prefix)) {
+  if (/[_^]\s*$/u.test(prefix)) {
     return true;
   }
 
   // 2. Direct argument to structural/formatting LaTeX macros (\sqrt, \frac, \begin, \vec, etc.)
   if (
-    /\\(frac|dfrac|tfrac|binom|dbinom|tbinom|sqrt|vec|mathbf|mathrm|text|textbf|textit|overline|underline|hat|tilde|bar|dot|ddot|begin|end|operatorname|overset|underset)\s*$/.test(
+    /\\(?<group1>frac|dfrac|tfrac|binom|dbinom|tbinom|sqrt|vec|mathbf|mathrm|text|textbf|textit|overline|underline|hat|tilde|bar|dot|ddot|begin|end|operatorname|overset|underset)\s*$/u.test(
       prefix,
     )
   ) {
@@ -136,7 +145,11 @@ function isStructuralBrace(prefix: string): boolean {
   }
 
   // 3. Second argument of 2-argument macros: \frac{a}{-3}, \binom{n}{-3}
-  if (/\\(frac|dfrac|tfrac|binom|dbinom|tbinom|overset|underset)\s*\{[^{}]*\}\s*$/.test(prefix)) {
+  if (
+    /\\(?<group1>frac|dfrac|tfrac|binom|dbinom|tbinom|overset|underset)\s*\{[^{}]*\}\s*$/u.test(
+      prefix,
+    )
+  ) {
     return true;
   }
 

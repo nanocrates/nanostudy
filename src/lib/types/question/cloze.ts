@@ -10,7 +10,7 @@ export class ClozeQuestion extends Question {
     super(id, prompt, marks, answer);
   }
 
-  public static async load(id: string): Promise<ClozeQuestion | null> {
+  public static override async load(id: string): Promise<ClozeQuestion | null> {
     return fetchClozeQuestionById({ questionId: id });
   }
 }

@@ -21,7 +21,10 @@ export function opacityForValue(value: number, max: number): string {
   return (0.25 + ratio * 0.75).toFixed(2);
 }
 
-export function buildCalendarWeeks(days: DayEntry[], fixedMax?: number) {
+export function buildCalendarWeeks(
+  days: DayEntry[],
+  fixedMax?: number,
+): { months: string[]; weeks: (HeatCell | null)[][] } {
   if (days.length === 0) {
     return { months: [] as string[], weeks: [] as (HeatCell | null)[][] };
   }

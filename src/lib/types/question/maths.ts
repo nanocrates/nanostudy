@@ -17,7 +17,7 @@ export class MathsQuestion extends Question<MathsAnswer> {
     super(id, prompt, marks, answer);
   }
 
-  public static async load(id: string): Promise<MathsQuestion | null> {
+  public static override async load(id: string): Promise<MathsQuestion | null> {
     return fetchMathsQuestionById({ questionId: id });
   }
 }
@@ -33,9 +33,9 @@ export class MathsAnswer extends Answer {
   }
 
   public display(): string {
-    let displayAnswer = this.validAnswers[0];
+    let [displayAnswer] = this.validAnswers;
     if (this.markingType === "approx") {
-      displayAnswer = round(evaluate(displayAnswer), 2).toString().replace(/\.0+$/, ""); // Remove trailing zeros;
+      displayAnswer = round(evaluate(displayAnswer), 2).toString().replace(/\.0+$/u, ""); // Remove trailing zeros;
     }
     displayAnswer = displayAnswer.replace("*", String.raw`\times`);
     return `$${displayAnswer}$`;

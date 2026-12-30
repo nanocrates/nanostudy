@@ -12,7 +12,7 @@ export class Lesson {
     public readContent: string | null,
   ) {}
 
-  public static async load(lessonId: string) {
+  public static async load(lessonId: string): Promise<Lesson> {
     const lessonData = await fetchLessonById({ lessonId });
     if (!lessonData) {
       throw new Error(`Lesson with ID ${lessonId} not found`);

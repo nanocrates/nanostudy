@@ -16,7 +16,7 @@ export class Course {
     public gradeScale: string | null,
   ) {}
 
-  public async topics() {
+  public async topics(): Promise<CourseTopic[]> {
     return fetchCourseTopicsByCourseId({ courseId: this.id });
   }
 
@@ -28,7 +28,7 @@ export class Course {
     return fetchCourseById({ courseId: id });
   }
 
-  public static async all() {
+  public static async all(): Promise<Course[]> {
     return fetchCourses();
   }
 }
@@ -48,7 +48,7 @@ export class CourseTopic {
     });
   }
 
-  public static async load(topicId: string, courseId: string) {
+  public static async load(topicId: string, courseId: string): Promise<CourseTopic> {
     return fetchCourseTopicByCourseIdAndTopicId({
       courseId,
       topicId,

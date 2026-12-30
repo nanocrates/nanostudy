@@ -1,0 +1,17 @@
+{
+  "sortImports": {
+    "groups": [
+      "builtin",
+      "external",
+      "internal",
+      ["parent", "sibling", "index"],
+      "svelte-components"
+    ],
+    "customGroups": [
+      {
+        "groupName": "svelte-components",
+        "elementNamePattern": ["**/*.svelte"]
+      }
+    ]
+  }
+}

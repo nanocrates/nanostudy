@@ -1,0 +1,62 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  },
+  "ignorePatterns": ["scripts/**", ".svelte-kit/**"],
+  "globals": {
+    "$state": "readonly",
+    "$derived": "readonly",
+    "$effect": "readonly",
+    "$props": "readonly",
+    "$bindable": "readonly",
+    "$inspect": "readonly",
+    "$host": "readonly"
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error",
+    "nursery": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.svelte"],
+      "rules": {
+        "eslint/no-unused-vars": "off",
+        "unicorn/filename-case": "off"
+      }
+    }
+  ],
+  "rules": {
+    "eslint/sort-imports": "off",
+    "eslint/no-undef": "off",
+    "typescript/parameter-properties": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "eslint/no-ternary": "off",
+    "eslint/one-var": "off",
+    "eslint/init-declarations": "off",
+    "eslint/no-undefined": "off",
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "eslint/no-magic-numbers": "off",
+    "eslint/id-length": "off",
+    "eslint/sort-vars": "off",
+    "eslint/func-style": "off",
+    "eslint/no-inline-comments": "off",
+    "eslint/max-statements": "off",
+    "eslint/max-params": "off",
+    "eslint/max-classes-per-file": "off",
+    "eslint/no-continue": "off",
+    "eslint/max-lines-per-function": "off",
+    "eslint/max-lines": "off",
+    "eslint/sort-keys": "off",
+    "eslint/no-warning-comments": "off",
+    "unicorn/no-null": "off"
+  }
+}

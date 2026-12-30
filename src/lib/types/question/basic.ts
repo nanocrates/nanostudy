@@ -9,7 +9,7 @@ export class BasicQuestion extends Question {
     super(id, prompt, marks, answer);
   }
 
-  public static async load(id: string): Promise<BasicQuestion | null> {
+  public static override async load(id: string): Promise<BasicQuestion | null> {
     return fetchBasicQuestionById({ questionId: id });
   }
 }

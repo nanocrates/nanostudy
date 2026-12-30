@@ -33,7 +33,7 @@ export const fetchCourseById = query(
             FROM ${courses}
             WHERE ${courses.id} = ${courseId}
         `),
-      row = data[0];
+      [row] = data;
     return new Course(row.id, row.title, row.level, row.exam_board, row.grade_scale);
   },
 );
@@ -66,7 +66,7 @@ export const fetchCourseTopicByCourseIdAndTopicId = query(
             AND ${course_topics.topic_id} = ${topicId}
             ORDER BY ${course_topics.index} ASC
         `),
-      row = data[0];
+      [row] = data;
     return new CourseTopic(row.topic_id, row.course_id, row.title, row.index);
   },
 );

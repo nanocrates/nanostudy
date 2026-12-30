@@ -28,7 +28,7 @@ export const fetchBasicQuestionById = query(
             FROM ${basic_questions}
             WHERE ${basic_questions.id} = ${questionId}
         `),
-      bq = basicQuestionData[0];
+      [bq] = basicQuestionData;
     if (!bq) {
       return;
     }
@@ -52,7 +52,7 @@ export const fetchClozeQuestionById = query(
             FROM ${cloze_questions}
             WHERE ${cloze_questions.id} = ${questionId}
         `),
-      bq = clozeQuestionData[0];
+      [bq] = clozeQuestionData;
     if (!bq) {
       return;
     }
@@ -75,7 +75,7 @@ export const fetchMultistepQuestionById = query(
             FROM ${multistep_questions}
             WHERE ${multistep_questions.id} = ${questionId}
         `),
-      ms = multiStepData[0];
+      [ms] = multiStepData;
     if (!ms) {
       return;
     }

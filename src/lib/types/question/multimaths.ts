@@ -16,7 +16,7 @@ export class MultimathsQuestion extends Question {
     this.steps = steps;
   }
 
-  public static async load(id: string): Promise<MultimathsQuestion | null> {
+  public static override async load(id: string): Promise<MultimathsQuestion | null> {
     return fetchMultimathsQuestionById({ questionId: id });
   }
 }

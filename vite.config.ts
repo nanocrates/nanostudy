@@ -14,7 +14,7 @@ export default defineConfig({
           async: true,
         },
         runes: ({ filename }) =>
-          filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
+          filename.split(/[/\\]/u).includes("node_modules") ? undefined : true,
       },
 
       experimental: {
