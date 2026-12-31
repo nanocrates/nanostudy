@@ -6,7 +6,7 @@
   import type { QuestionAttempt, TestAttempt } from "#lib/server/question/answer.ts";
 
   import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
-  import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
+  import WorkspaceQuestion from "#lib/components/question/WorkspaceQuestion.svelte";
   import TestCompletionSummary from "#lib/components/test/TestCompletionSummary.svelte";
 
   let currentQuestionNumber = $state(1),
@@ -93,7 +93,7 @@
     {#if currentAnswerAttempt === null}
       {#if currentQuestion}
         {#key currentQuestion.id}
-          <QuestionWorkspace question={currentQuestion} submit={submitAnswer} />
+          <WorkspaceQuestion question={currentQuestion} submit={submitAnswer} />
         {/key}
       {:else}
         <div>Loading question...</div>

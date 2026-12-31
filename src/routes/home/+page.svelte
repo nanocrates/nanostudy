@@ -4,7 +4,7 @@
   import { addUserCourse } from "#lib/api/auth.remote.ts";
 
   import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
-  import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
+  import WorkspaceTest from "#lib/components/test/WorkspaceTest.svelte";
 
   const reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
 
@@ -33,7 +33,7 @@ revisit questions that need more practice.
 {#if reviewQuestionIds.length === 0}
   <p class="no-review">You have no questions to review at this time. Check back later!</p>
 {:else}
-  <TestWorkspace questionIds={reviewQuestionIds} />
+  <WorkspaceTest questionIds={reviewQuestionIds} />
 {/if}
 
 <h3>Your courses</h3>

@@ -1,14 +1,14 @@
 <script lang="ts">
   let { data } = $props();
 
-  import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
+  import WorkspaceTest from "#lib/components/test/WorkspaceTest.svelte";
 </script>
 
 <header class="title-header">
   <h2>{data.lesson.title}</h2>
 </header>
 
-<TestWorkspace lesson={data.lesson} questionIds={data.questionIds} />
+<WorkspaceTest lesson={data.lesson} questionIds={data.questionIds} />
 
 <style>
   .title-header {

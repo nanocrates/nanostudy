@@ -2,7 +2,10 @@
   import "./layout.css";
   import { hasLaunched } from "#lib/data/countdown.ts";
 
-  import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
+  let { data } = $props();
+  console.log(data.exampleQuestion);
+
+  import WorkspaceQuestion from "#lib/components/question/WorkspaceQuestion.svelte";
 </script>
 
 <div class="page-wrapper">
@@ -33,7 +36,7 @@
         <div class="tryit-widget-slot">
           <h3>Try a practice question</h3>
           <div class="tryit-widget-subheadline">
-            <TestWorkspace questionIds={["example-bidmas"]} hideMetadata={true} />
+            <WorkspaceQuestion questionDisplay={data.exampleQuestion} hideMetadata={true} />
           </div>
         </div>
       </div>

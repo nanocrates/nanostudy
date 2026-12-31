@@ -6,6 +6,8 @@
   import PreviewQuestion from "#lib/components/question/PreviewQuestion.svelte";
 </script>
 
+￼
+
 <PromptDisplay text={question.prompt} />
 <AnswerDisplay text={finalAnswer} />
 

@@ -2,7 +2,7 @@
   import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
   import DisplayQuestion from "#lib/components/question/DisplayQuestion.svelte";
   import PreviewQuestion from "#lib/components/question/PreviewQuestion.svelte";
-  import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
+  import WorkspaceQuestion from "#lib/components/question/WorkspaceQuestion.svelte";
 
   let { question, value = $bindable() } = $props();
 
@@ -41,7 +41,7 @@
 
 {#if currentAnswerAttempt === null}
   <p>Step {currentStepIndex}</p>
-  <QuestionWorkspace question={currentStep} submit={submitAnswer} />
+  <WorkspaceQuestion question={currentStep} submit={submitAnswer} />
 {:else}
   <AnswerFeedback answerAttempt={currentAnswerAttempt} />
   <div>

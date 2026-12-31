@@ -1,8 +1,17 @@
-import type { QuestionDisplay } from "#lib/api/question/display.remote.ts";
 import { ClozeQuestion } from "#lib/server/question/cloze.ts";
+import { type AnswerInputType, answerInputTypeFromQuestion } from "#lib/server/question/input.ts";
 import { MultimathsQuestion } from "#lib/server/question/multimaths.ts";
 import { MultistepQuestion } from "#lib/server/question/multistep.ts";
 import type { Question } from "#lib/server/question/question.ts";
+
+export interface QuestionDisplay {
+  type: string;
+  prompt: string;
+  marks: number;
+  hint: string | null;
+  steps?: QuestionDisplay[] | undefined;
+  inputType: AnswerInputType | null;
+}
 
 export function promptDisplayFromQuestion(question: Question): string {
   let { prompt } = question;
@@ -24,5 +33,6 @@ export async function questionDisplayFromQuestion(question: Question): Promise<Q
     hint: question.answer.hint(),
     marks: question.marks,
     steps,
+    inputType: answerInputTypeFromQuestion(question),
   };
 }

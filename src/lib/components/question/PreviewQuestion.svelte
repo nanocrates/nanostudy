@@ -5,6 +5,7 @@
   import ExplanationDisplay from "#lib/components/question/display/ExplanationDisplay.svelte";
   import HintDisplay from "#lib/components/question/display/HintDisplay.svelte";
   import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
+  import PreviewQuestion from "#lib/components/question/PreviewQuestion.svelte";
 
   let {
     questionPreview,
@@ -22,4 +23,15 @@
     <HintDisplay text={questionPreview.hint} />
   {/if}
   <ExplanationDisplay text={questionPreview.explanation} />
+
+  {#if questionPreview.steps}
+    <details>
+      <summary>View steps</summary>
+      {#each questionPreview.steps as step}
+        <div class="step">
+          <PreviewQuestion question={step} />
+        </div>
+      {/each}
+    </details>
+  {/if}
 </div>

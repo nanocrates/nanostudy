@@ -68,7 +68,6 @@
   {/if}
 
   <HintDisplay text={question.answer.hint()} />
-
   {#if canSubmit}
     <button class="btn btn-accent" onclick={submitAnswer}>Submit</button>
   {/if}
