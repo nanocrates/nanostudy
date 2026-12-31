@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { getCourses } from "#lib/api/curriculum/course.remote.ts";
-
   let { data } = $props();
 
   import { addUserCourse } from "#lib/api/auth.remote.ts";
@@ -8,10 +6,9 @@
   import CourseCard from "#lib/components/curriculum/CourseCard.svelte";
   import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
 
-  const allCourses = getCourses();
   const reviewQuestionIds = $derived(data.reviewSchedule.questions.map((q) => q.questionId));
 
-  async function addCourse(courseId: string) {
+  async function addCourse(courseId: string): Promise<void> {
     const courseSelector = document.querySelector("#course-selector");
     if (!courseSelector) {
       return;
@@ -47,7 +44,7 @@ revisit questions that need more practice.
 
 <select id="course-selector">
   <option value="" selected>Add a course</option>
-  {#each allCourses as course}
+  {#each data.courses as course}
     <option value={course.id} onclick={() => addCourse(course.id)}>{course.title}</option>
   {/each}
 </select>

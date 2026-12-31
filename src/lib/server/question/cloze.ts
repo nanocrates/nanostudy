@@ -1,8 +1,8 @@
-import { fetchClozeQuestionById } from "#lib/api/question.remote";
-import { Answer } from "#lib/types/question/answer";
-import { Question } from "#lib/types/question/question";
+import { fetchClozeQuestionById } from "#lib/api/question.remote.ts";
+import { Answer } from "#lib/server/question/answer.ts";
+import { Question } from "#lib/server/question/question.ts";
 
-export class ClozeQuestion extends Question {
+export class ClozeQuestion extends Question<ClozeAnswer> {
   public readonly type: string = "cloze";
 
   public constructor(id: string, prompt: string, answer: ClozeAnswer) {
@@ -10,7 +10,7 @@ export class ClozeQuestion extends Question {
     super(id, prompt, marks, answer);
   }
 
-  public static override load(id: string): ClozeQuestion | null {
+  public static load(id: string): Promise<ClozeQuestion | null> {
     return fetchClozeQuestionById({ questionId: id });
   }
 }

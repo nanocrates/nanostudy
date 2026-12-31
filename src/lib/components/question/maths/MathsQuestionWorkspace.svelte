@@ -2,8 +2,8 @@
   let { question, value = $bindable() } = $props();
 
   import MathsInput from "#lib/components/input/MathsInput.svelte";
-  import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
+  import DisplayQuestion from "#lib/components/question/DisplayQuestion.svelte";
 </script>
 
-<QuestionDisplay {question} />
+<DisplayQuestion {question} />
 <MathsInput bind:value />

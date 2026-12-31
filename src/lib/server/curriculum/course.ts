@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm";
 
+import type { Lesson } from "#lib/server/curriculum/lesson.ts";
 import { parseLessonData } from "#lib/server/curriculum/lesson.ts";
 import { CourseTopic } from "#lib/server/curriculum/topic.ts";
-import { db } from "#lib/server/db";
+import { db } from "#lib/server/db/index.ts";
 import { course_topics, courses, lessons, topic_lessons } from "#lib/server/db/schema.ts";
-import type { Lesson } from "#lib/types/lesson.ts";
 
 export class Course {
   public constructor(

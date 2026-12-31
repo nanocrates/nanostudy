@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 
-import { Lesson } from "#lib/types/lesson";
+import { Lesson } from "#lib/server/curriculum/lesson.ts";
+import { questionPreviewFromQuestion } from "#lib/server/question/preview.ts";
 
 import type { PageServerLoad } from "./$types";
 
@@ -14,12 +15,14 @@ export const load: PageServerLoad = async ({ params }) => {
     );
   }
 
-  const prerequisites = await lesson.prerequisites(),
-    questions = await lesson.questions();
+  const prerequisites = await lesson.prerequisites();
+  const questionPreviews = await Promise.all(
+    (await lesson.questions()).map(questionPreviewFromQuestion),
+  );
 
   return {
     lesson,
     prerequisites,
-    questions,
+    questionPreviews,
   };
 };

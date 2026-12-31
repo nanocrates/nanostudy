@@ -3,7 +3,7 @@
   import LearnButton from "#lib/components/lesson/LearnButton.svelte";
   import ReadContentDisplay from "#lib/components/lesson/ReadContentDisplay.svelte";
   import TestButton from "#lib/components/lesson/TestButton.svelte";
-  import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+  import PreviewQuestion from "#lib/components/question/PreviewQuestion.svelte";
   import MarkdownRenderer from "#lib/components/renderer/MarkdownRenderer.svelte";
   import MathsRenderer from "#lib/components/renderer/MathsRenderer.svelte";
 
@@ -46,8 +46,8 @@
     contain 'spoilers' about the questions.
   </p>
 
-  {#each data.questions as question}
-    <QuestionPreview {question} />
+  {#each data.questionPreviews as questionPreview}
+    <PreviewQuestion {questionPreview} />
   {/each}
 </div>
 

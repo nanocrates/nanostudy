@@ -3,7 +3,7 @@
 
   import { getQuestion } from "#lib/api/question.remote.ts";
   import { logTest, logTestQuestion } from "#lib/api/statistics.remote.ts";
-  import { QuestionAttempt, TestAttempt } from "#lib/types/question/answer.ts";
+  import type { QuestionAttempt, TestAttempt } from "#lib/server/question/answer.ts";
 
   import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
   import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
@@ -69,11 +69,15 @@
 
   async function logTestAnswers(answers: QuestionAttempt[]) {
     if (!lesson) {
-      return;
-    } // Don't log the test itself if it wasn't for an actual lesson.
-    const marksAwarded = answers.reduce((sum, attempt) => sum + attempt.marksAwarded, 0),
-      maxMarks = answers.reduce((sum, attempt) => sum + attempt.question.marks, 0);
-    await logTest({ attempt: new TestAttempt(lesson.id, marksAwarded, maxMarks) });
+      return; // Don't log the test itself if it wasn't for an actual lesson.
+    }
+    const marksAwarded = answers.reduce((sum, attempt) => sum + attempt.marksAwarded, 0);
+    const maxMarks = answers.reduce((sum, attempt) => sum + attempt.question.marks, 0);
+    await logTest({
+      lessonId: lesson.id,
+      marksAwarded,
+      maxMarks,
+    });
   }
 </script>
 

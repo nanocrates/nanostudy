@@ -1,9 +1,9 @@
 import { evaluate, number, round } from "mathjs";
 
-import { fetchMathsQuestionById } from "#lib/api/question.remote";
-import { parseTex } from "#lib/generator/simplify";
-import { Answer } from "#lib/types/question/answer";
-import { Question } from "#lib/types/question/question";
+import { fetchMathsQuestionById } from "#lib/api/question.remote.ts";
+import { parseTex } from "#lib/generator/simplify.ts";
+import { Answer } from "#lib/server/question/answer.ts";
+import { Question } from "#lib/server/question/question.ts";
 
 export interface GeneratedVariable {
   name: string;
@@ -17,7 +17,7 @@ export class MathsQuestion extends Question<MathsAnswer> {
     super(id, prompt, marks, answer);
   }
 
-  public static override load(id: string): MathsQuestion | null {
+  public static load(id: string): Promise<MathsQuestion | null> {
     return fetchMathsQuestionById({ questionId: id });
   }
 }

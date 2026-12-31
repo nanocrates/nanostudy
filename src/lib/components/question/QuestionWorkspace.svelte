@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Question, QuestionAttempt } from "#lib/types/question";
+  import type { Question, QuestionAttempt } from "#lib/server/question/index.ts";
 
   import MarksDisplay from "#lib/components/markup/MarkDisplay.svelte";
   import BasicQuestionWorkspace from "#lib/components/question/basic/BasicQuestionWorkspace.svelte";
@@ -8,7 +8,6 @@
   import MathsQuestionWorkspace from "#lib/components/question/maths/MathsQuestionWorkspace.svelte";
   import MultimathsQuestionWorkspace from "#lib/components/question/multimaths/MultimathsQuestionWorkspace.svelte";
   import MultistepQuestionWorkspace from "#lib/components/question/multistep/MultistepQuestionWorkspace.svelte";
-  import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
 
   interface Props {
     question: Question;

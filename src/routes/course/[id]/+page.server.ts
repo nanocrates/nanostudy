@@ -15,11 +15,7 @@ export const load: PageServerLoad = async ({ params }) => {
   }
 
   const topicMeta = await course.topics();
-  const topics = topicMeta.map((topic) => ({
-    // oxlint-disable-next-line typescript/no-misused-spread
-    ...topic,
-    lessons: topic.lessons(),
-  }));
+  const topics = topicMeta.map((topic) => Object.assign(topic, { lessons: topic.lessons() }));
 
   return {
     course,

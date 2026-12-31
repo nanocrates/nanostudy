@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { parseLessonData } from "#lib/server/curriculum/lesson.ts";
-import { db } from "#lib/server/db";
+import { db } from "#lib/server/db/index.ts";
 import { course_topics, lessons, topic_lessons } from "#lib/server/db/schema.ts";
 
 export class CourseTopic {

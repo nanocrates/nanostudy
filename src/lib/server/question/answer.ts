@@ -1,4 +1,4 @@
-import type { Question } from "./question";
+import type { Question } from "./question.ts";
 
 export abstract class Answer {
   public abstract display(): string;

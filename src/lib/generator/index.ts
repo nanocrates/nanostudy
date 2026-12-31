@@ -1,8 +1,8 @@
 import { evaluate, simplify } from "@cortex-js/compute-engine";
 
 import type { ConstrainedVariable, DerivedVariable } from "#lib/server/db/schema";
-import { MathsQuestion } from "#lib/types/question";
-import { type GeneratedVariable, MathsAnswer } from "#lib/types/question/maths";
+import { MathsQuestion } from "#lib/server/question/index.ts";
+import { type GeneratedVariable, MathsAnswer } from "#lib/server/question/maths";
 
 import { parseTex, simplifyAbnormalities } from "./simplify";
 

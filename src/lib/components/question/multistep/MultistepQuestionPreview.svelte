@@ -1,7 +1,7 @@
 <script lang="ts">
   let { question } = $props(),
     finalAnswer = $derived(question.answer.display());
-  import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+  import PreviewQuestion from "#lib/components/question/PreviewQuestion.svelte";
 </script>
 
 <h3>{question.prompt}</h3>
@@ -11,7 +11,7 @@
   <summary>View steps</summary>
   {#each question.steps as step, index}
     <div class="step">
-      <QuestionPreview question={step} />
+      <PreviewQuestion question={step} />
     </div>
   {/each}
 </details>

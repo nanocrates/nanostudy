@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { getNow } from "#lib/common/clock.ts";
-import { db } from "#lib/server/db";
+import { db } from "#lib/server/db/index.ts";
 import { user_sessions, users } from "#lib/server/db/schema.ts";
 import { User } from "#lib/types/user.ts";
 

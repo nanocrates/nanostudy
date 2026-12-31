@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Lesson } from "#lib/types/lesson";
-  import { QuestionAttempt } from "#lib/types/question";
+  import type { Lesson } from "#lib/server/curriculum/lesson.ts";
+  import type { QuestionAttempt } from "#lib/server/question/index.ts";
 
   import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
 

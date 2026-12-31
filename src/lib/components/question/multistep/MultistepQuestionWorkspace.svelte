@@ -1,12 +1,10 @@
 <script lang="ts">
   import AnswerFeedback from "#lib/components/feedback/AnswerFeedback.svelte";
-  import QuestionDisplay from "#lib/components/question/QuestionDisplay.svelte";
-  import QuestionPreview from "#lib/components/question/QuestionPreview.svelte";
+  import DisplayQuestion from "#lib/components/question/DisplayQuestion.svelte";
+  import PreviewQuestion from "#lib/components/question/PreviewQuestion.svelte";
   import QuestionWorkspace from "#lib/components/question/QuestionWorkspace.svelte";
 
   let { question, value = $bindable() } = $props();
-
-  import { QuestionAttempt } from "#lib/types/question";
 
   let currentStepIndex = $state(1),
     currentStep = $derived(question.steps[currentStepIndex - 1]),
@@ -29,19 +27,16 @@
 
   function finishQuestion() {
     question.answer = answers.at(-1).question.answer;
-    value = new QuestionAttempt(
-      question,
-      answers.reduce((total, attempt) => total + attempt.marksAwarded, 0),
-      question.answer.studentAnswer,
-      answers,
-    );
+    value = {
+      // TODO: actually log the question in some new way
+    };
   }
 </script>
 
-<QuestionDisplay {question} />
+<DisplayQuestion {question} />
 
 {#each question.steps.slice(0, currentStepIndex - 1) as step, stepIndex}
-  <QuestionPreview question={step} />
+  <PreviewQuestion question={step} />
 {/each}
 
 {#if currentAnswerAttempt === null}

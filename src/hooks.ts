@@ -1,42 +1,12 @@
 import type { Transport } from "@sveltejs/kit/hooks";
 
-import { MathsQuestionTemplate } from "#lib/generator";
-import { Lesson } from "#lib/types/lesson";
-import {
-  Answer,
-  BasicAnswer,
-  BasicQuestion,
-  ClozeAnswer,
-  ClozeQuestion,
-  MathsQuestion,
-  MultistepQuestion,
-  Question,
-  QuestionAttempt,
-} from "#lib/types/question";
-import { TestAttempt } from "#lib/types/question/answer.ts";
-import { MathsAnswer } from "#lib/types/question/maths";
-import { MultimathsQuestion } from "#lib/types/question/multimaths";
 import { QuestionSchedule, StudySchedule } from "#lib/types/schedule.ts";
 import { User } from "#lib/types/user.ts";
 import { UserStatistics } from "#lib/user/statistics.ts";
 
 const models: Record<string, any> = {
-  Answer,
-  BasicAnswer,
-  BasicQuestion,
-  ClozeAnswer,
-  ClozeQuestion,
-  Lesson,
-  MathsAnswer,
-  MathsQuestion,
-  MathsQuestionTemplate,
-  MultimathsQuestion,
-  MultistepQuestion,
-  Question,
-  QuestionAttempt,
   QuestionSchedule,
   StudySchedule,
-  TestAttempt,
   User,
   UserStatistics,
 };

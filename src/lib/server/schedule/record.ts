@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { DefaultScheduler, type DefaultSchedulerCard, Rating } from "ts-fsrs";
 
 import { getNow } from "#lib/common/clock";
-import type { QuestionAttempt } from "#lib/types/question";
+import type { QuestionAttempt } from "#lib/server/question/index.ts";
 
 import { db } from "../db";
 import { col } from "../db/query";

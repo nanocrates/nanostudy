@@ -2,7 +2,6 @@
   import "./layout.css";
   import { hasLaunched } from "#lib/data/countdown.ts";
 
-  import Badge from "#lib/components/markup/Badge.svelte";
   import TestWorkspace from "#lib/components/test/TestWorkspace.svelte";
 </script>
 

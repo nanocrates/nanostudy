@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 
-import { db } from "#lib/server/db";
+import { db } from "#lib/server/db/index.ts";
 import { users } from "#lib/server/db/schema.ts";
 import { User } from "#lib/types/user.ts";
 

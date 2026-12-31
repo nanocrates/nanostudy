@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 
-import { Lesson } from "#lib/types/lesson";
-import type { Question } from "#lib/types/question";
+import { Lesson } from "#lib/server/curriculum/lesson.ts";
+import type { Question } from "#lib/server/question/index.ts";
 
 import type { PageServerLoad } from "./$types";
 

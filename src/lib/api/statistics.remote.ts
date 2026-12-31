@@ -4,12 +4,12 @@ import * as v from "valibot";
 
 import { getNow } from "#lib/common/clock.ts";
 import { getUser, requireLogin } from "#lib/server/auth/token.ts";
-import { db } from "#lib/server/db";
+import { db } from "#lib/server/db/index.ts";
 import { readQuestionAttemptRow } from "#lib/server/db/query.ts";
 import { test_logs, test_question_logs } from "#lib/server/db/schema.ts";
+import { QuestionAttempt } from "#lib/server/question/index.ts";
+import { TestAttempt } from "#lib/server/question/answer.ts";
 import { recordQuestionReview } from "#lib/server/schedule/record.ts";
-import { QuestionAttempt } from "#lib/types/question";
-import { TestAttempt } from "#lib/types/question/answer.ts";
 import { UserStatistics } from "#lib/user/statistics.ts";
 
 export interface StatisticsFilter {
@@ -294,13 +294,14 @@ export const logTestQuestion = query(
   },
 );
 
-// TODO TOMORROW: TEST LOG TYPES AND THINGS.
-
 export const logTest = query(
   v.object({
-    attempt: v.instance(TestAttempt),
+    lessonId: v.string(),
+    marksAwarded: v.number(),
+    maxMarks: v.number(),
   }),
-  async ({ attempt }: { attempt: TestAttempt }) => {
+  async ({ lessonId, marks, maxMarks }: { lessonId: string; marks: number; maxMarks: number }) => {
+    const attempt = new TestAttempt(lessonId, marks, maxMarks);
     const user = getUser();
     if (!user) {
       return;

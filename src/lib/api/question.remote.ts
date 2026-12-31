@@ -3,9 +3,8 @@ import { error } from "@sveltejs/kit";
 import { sql } from "drizzle-orm";
 import * as v from "valibot";
 
-import { MathsQuestionTemplate } from "#lib/generator";
-import { db } from "#lib/server/db";
-import { fetchMultimathsQuestionByIdHandle } from "#lib/server/db/query";
+import { MathsQuestionTemplate } from "#lib/generator/index.ts";
+import { db } from "#lib/server/db/index.ts";
 import {
   basic_questions,
   cloze_questions,
@@ -13,10 +12,10 @@ import {
   multistep_question_parts,
   multistep_questions,
 } from "#lib/server/db/schema";
-import type { MathsQuestion } from "#lib/types/question";
-import { BasicQuestion, MultistepQuestion, Question } from "#lib/types/question";
-import { BasicAnswer } from "#lib/types/question";
-import { ClozeAnswer, ClozeQuestion } from "#lib/types/question/cloze";
+import { loadQuestion, type MathsQuestion } from "#lib/server/question/index.ts";
+import { BasicQuestion, MultistepQuestion, Question } from "#lib/server/question/index.ts";
+import { BasicAnswer } from "#lib/server/question/index.ts";
+import { ClozeAnswer, ClozeQuestion } from "#lib/server/question/cloze";
 
 export const fetchBasicQuestionById = query(
   v.object({
@@ -136,23 +135,9 @@ export const fetchMathsQuestionById = query(
     if (!template) {
       return;
     }
-    return template.generate();
+    const question = template.generate();
+    return question;
   },
-);
-
-export const fetchMultimathsQuestionById = query(
-  v.object({
-    generatedVariables: v.optional(
-      v.array(
-        v.object({
-          name: v.string(),
-          value: v.string(),
-        }),
-      ),
-    ),
-    questionId: v.string(),
-  }),
-  fetchMultimathsQuestionByIdHandle,
 );
 
 export const getQuestion = query(
@@ -160,7 +145,7 @@ export const getQuestion = query(
     questionId: v.string(),
   }),
   async ({ questionId }): Promise<Question> => {
-    const question = await Question.load(questionId);
+    const question = await loadQuestion(questionId);
 
     if (!question) {
       throw error(404, "Question not found");
