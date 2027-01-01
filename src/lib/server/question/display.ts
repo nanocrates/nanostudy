@@ -5,6 +5,7 @@ import { MultistepQuestion } from "#lib/server/question/multistep.ts";
 import type { Question } from "#lib/server/question/question.ts";
 
 export interface QuestionDisplay {
+  id: string;
   type: string;
   prompt: string;
   marks: number;
@@ -16,7 +17,7 @@ export interface QuestionDisplay {
 export function promptDisplayFromQuestion(question: Question): string {
   let { prompt } = question;
   if (question instanceof ClozeQuestion) {
-    prompt = prompt.replaceAll("[[]]", "_____");
+    prompt = prompt.replaceAll("[[]]", "___");
   }
   return prompt;
 }
@@ -28,6 +29,7 @@ export async function questionDisplayFromQuestion(question: Question): Promise<Q
   }
 
   return {
+    id: question.id,
     type: question.type,
     prompt: promptDisplayFromQuestion(question),
     hint: question.answer.hint(),

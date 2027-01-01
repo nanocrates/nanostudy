@@ -29,7 +29,6 @@ export async function getAllMathsQuestionTemplates(): Promise<MathsQuestionTempl
 export async function validateAllMultimathsQuestions() {
   const multimathsQuestionData = await db.select().from(multimaths_questions);
   for (const q of multimathsQuestionData) {
-    //Console.log(`Validating multimaths question ID: ${q.id}`);
     try {
       const question = await fetchMultimathsQuestionByIdHandle({
         questionId: q.id,
@@ -43,7 +42,6 @@ export async function validateAllMultimathsQuestions() {
 export async function validateAllMathsQuestions() {
   const mathsQuestionTemplates = await getAllMathsQuestionTemplates();
   for (const template of mathsQuestionTemplates) {
-    //Console.log(`Validating ID: ${template.id}`);
     try {
       const question = template.generate();
     } catch (error: any) {

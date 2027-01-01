@@ -272,15 +272,6 @@ hr {
   color: var(--nano-fg-primary-color);
 }
 
-/* Shared Explanation Dropdown */
-.question-card details {
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background-color: var(--nano-bg-secondary-color);
-  border: 1px solid var(--nano-border-subtle-color);
-  border-radius: 8px;
-}
-
 .question-card summary {
   cursor: pointer;
   font-size: 0.875rem;

@@ -61,7 +61,7 @@ export class Lesson {
         WHERE ${inArray(lessons.id, prereqIds)}
     `);
 
-    return await data.map(Lesson.parseRow);
+    return data.map(Lesson.parseRow);
   }
 
   public async questions(): Promise<Question[]> {

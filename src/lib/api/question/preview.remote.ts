@@ -1,18 +1,8 @@
 import { query } from "$app/server";
 import * as v from "valibot";
 
-import { type Question, loadQuestion } from "#lib/server/question/index.ts";
-import { questionPreviewFromQuestion } from "#lib/server/question/preview.ts";
-
-export interface QuestionPreview {
-  type: string;
-  prompt: string;
-  marks: number;
-  answer: string;
-  hint: string | null;
-  explanation: string | null;
-  steps?: QuestionPreview[] | undefined;
-}
+import { loadQuestion, type Question } from "#lib/server/question/index.ts";
+import { type QuestionPreview, questionPreviewFromQuestion } from "#lib/server/question/preview.ts";
 
 export const previewQuestion = query(
   v.string(),

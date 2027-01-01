@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { QuestionDisplay } from "#lib/api/question/display.remote.ts";
+  import type { QuestionDisplay } from "#lib/server/question/display.ts";
 
   import HintDisplay from "#lib/components/question/display/HintDisplay.svelte";
   import PromptDisplay from "#lib/components/question/display/PromptDisplay.svelte";
 
-  let {
-    questionDisplay,
-  }: {
+  interface Props {
     questionDisplay: QuestionDisplay;
-  } = $props();
+  }
+
+  let { questionDisplay }: Props = $props();
 </script>
 
 <div class="card question-card">

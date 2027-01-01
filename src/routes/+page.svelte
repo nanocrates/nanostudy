@@ -3,7 +3,6 @@
   import { hasLaunched } from "#lib/data/countdown.ts";
 
   let { data } = $props();
-  console.log(data.exampleQuestion);
 
   import WorkspaceQuestion from "#lib/components/question/WorkspaceQuestion.svelte";
 </script>

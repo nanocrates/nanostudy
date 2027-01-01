@@ -12,10 +12,10 @@ import {
   multistep_question_parts,
   multistep_questions,
 } from "#lib/server/db/schema";
+import { ClozeAnswer, ClozeQuestion } from "#lib/server/question/cloze";
 import { loadQuestion, type MathsQuestion } from "#lib/server/question/index.ts";
 import { BasicQuestion, MultistepQuestion, Question } from "#lib/server/question/index.ts";
 import { BasicAnswer } from "#lib/server/question/index.ts";
-import { ClozeAnswer, ClozeQuestion } from "#lib/server/question/cloze";
 
 export const fetchBasicQuestionById = query(
   v.object({

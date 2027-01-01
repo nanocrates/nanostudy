@@ -1,8 +1,18 @@
-import type { QuestionPreview } from "#lib/api/question/preview.remote.ts";
 import { ClozeQuestion } from "#lib/server/question/cloze.ts";
 import { MultimathsQuestion } from "#lib/server/question/multimaths.ts";
 import { MultistepQuestion } from "#lib/server/question/multistep.ts";
 import type { Question } from "#lib/server/question/question.ts";
+
+export interface QuestionPreview {
+  id: string;
+  type: string;
+  prompt: string;
+  marks: number;
+  answer: string;
+  hint: string | null;
+  explanation: string | null;
+  steps?: QuestionPreview[] | undefined;
+}
 
 export function promptPreviewFromQuestion(question: Question): string {
   let { prompt } = question;
@@ -21,6 +31,7 @@ export async function questionPreviewFromQuestion(question: Question): Promise<Q
   }
 
   return {
+    id: question.id,
     type: question.type,
     prompt: promptPreviewFromQuestion(question),
     marks: question.marks,

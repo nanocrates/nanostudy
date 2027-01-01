@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { QuestionPreview } from "#lib/api/question/preview.remote.ts";
+  import type { QuestionPreview } from "#lib/server/question/preview.ts";
 
   import AnswerDisplay from "#lib/components/question/display/AnswerDisplay.svelte";
   import ExplanationDisplay from "#lib/components/question/display/ExplanationDisplay.svelte";
